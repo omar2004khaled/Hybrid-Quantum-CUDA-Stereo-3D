@@ -1,0 +1,52 @@
+# Reproducible Experiment Configuration
+
+cost_volume:
+  # Mei et al. AD-Census + Horizontal Gradient matching cost
+  lambda_ad: 15.0
+  lambda_census: 20.0
+  lambda_grad: 12.0
+  agg_radius: 3
+  sigma_s: 3.5
+  sigma_c: 18.0
+
+energy:
+  # Common pixel-level MRF energy E(D) = sum C(p, Dp) + lam * sum w_pq * min(|Dp - Dq|, tau_smooth)
+  lam_pixel: 0.12
+  tau_smooth_pixel: 6.0
+  sigma_color_pixel: 20.0
+  # Region-level MRF energy on edge-aligned superpixel Region Adjacency Graph
+  lam_region: 0.045
+  tau_smooth_region: 10.0
+  sigma_color_region: 25.0
+
+cpu_sgbm:
+  block_size: 5
+  uniqueness_ratio: 10
+  speckle_window_size: 100
+  speckle_range: 2
+  disp12_max_diff: 2
+  p1_mult: 8
+  p2_mult: 32
+
+cuda_sgm:
+  sgm_P1: 0.08
+  sgm_P2: 0.45
+  edge_scale: 0.06
+  lrc_thresh: 1.5
+
+hybrid_quantum:
+  # Edge-aligned superpixel / region graph covering 100% of valid pixels
+  grid_rows: 13
+  grid_cols: 17          # 221 regions covering 100% of image (edge-snapped SLIC superpixels)
+  tile_rows: 5
+  tile_cols: 5           # 25 qubits per tile (fits cleanly on contiguous IBM Heron island)
+  tile_stride_r: 4       # 1-region overlap border on all 4 sides for boundary message passing
+  tile_stride_c: 4       # 4x3 = 12 overlapping tiles -> 100% full-image coverage!
+  fusion_rounds: 2       # Multi-round binary fusion moves across distinct CUDA candidate modes
+  candidate_min_sep: 4   # Minimum disparity separation (px) between candidate modes
+  qaoa_reps: 1           # p=1 QAOA with exact analytical angle optimization + QPU sampling
+  shots_sim: 1024
+  shots_qpu: 1024
+  guided_half_band: 3    # Narrow pixel refinement band around QAOA-assigned region disparity
+  guided_prior_weight: 0.008
+  seed: 42

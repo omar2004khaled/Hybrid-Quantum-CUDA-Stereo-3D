@@ -1,0 +1,41 @@
+{
+  "os": "Windows-11-10.0.26300-SP0",
+  "python_version": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+  "python_executable": "E:\\Parallel project\\.venv\\Scripts\\python.exe",
+  "cpu_count_logical": 20,
+  "workspace_dir": "E:\\Parallel project",
+  "disk_workspace_gb": {
+    "total": 344.84,
+    "used": 46.55,
+    "free": 298.29
+  },
+  "ram_gb": {
+    "total": 34.03,
+    "available": 9.45
+  },
+  "nvidia_smi_query": "NVIDIA GeForce RTX 3060 Laptop GPU, 6144 MiB, 5986 MiB, 8.6, 610.60",
+  "nvcc_version": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2026 NVIDIA Corporation\nBuilt on Sun_Nov_26_02:20:24_Pacific_Standard_Time_2026\nCuda compilation tools, release 13.5, V13.5.79\nBuild cuda_13.5.r13.5/compiler.39514324_0",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "cv2": "5.0.0",
+    "skimage": "0.26.0",
+    "torch": "2.11.0+cu128",
+    "numba": "NOT INSTALLED (Numba needs NumPy 2.4 or less. Got NumPy 2.5.)",
+    "qiskit": "2.6.3",
+    "qiskit_aer": "0.18.4",
+    "qiskit_ibm_runtime": "0.53.0",
+    "open3d": "0.20.0",
+    "plotly": "7.2.0",
+    "matplotlib": "3.10.6",
+    "pandas": "2.3.3",
+    "pynvml": "installed"
+  },
+  "torch_cuda": {
+    "available": true,
+    "cuda_version": "12.8",
+    "device_name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "vram_gb": 6.44
+  },
+  "ibm_credentials_file_present": false
+}

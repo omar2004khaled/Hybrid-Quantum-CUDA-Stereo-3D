@@ -1,0 +1,729 @@
+{
+  "ladder_and_encoding": {
+    "small_3x3_fusion_move": {
+      "n_qubits": 9,
+      "quad_edges": 12,
+      "non_submodular_edges": 6,
+      "exact_energy": 3.505677,
+      "random_mean_energy": 4.649372,
+      "worst_energy": 5.790014,
+      "solvers": {
+        "Exact_BruteForce": {
+          "best_energy": 3.505677,
+          "approx_ratio": 1.0,
+          "ms": 0.146
+        },
+        "Classical_SA": {
+          "best_energy": 3.505677,
+          "approx_ratio": 1.0,
+          "ms": 55.409
+        },
+        "Classical_ICM": {
+          "best_energy": 3.505677,
+          "approx_ratio": 1.0,
+          "ms": 0.012
+        },
+        "QAOA_Ideal_p1": {
+          "best_energy": 3.505677,
+          "mean_energy": 3.553673,
+          "approx_ratio_best": 1.0,
+          "approx_ratio_mean": 0.979,
+          "feasible_shot_pct": 100.0,
+          "depth": 7,
+          "two_q_gates": 12,
+          "exec_ms": 9.07
+        },
+        "QAOA_Ideal_p2": {
+          "best_energy": 3.505677,
+          "mean_energy": 3.917949,
+          "approx_ratio_best": 1.0,
+          "approx_ratio_mean": 0.8195,
+          "feasible_shot_pct": 100.0,
+          "depth": 12,
+          "two_q_gates": 24,
+          "exec_ms": 4.729
+        },
+        "QAOA_Noisy_p1": {
+          "best_energy": 3.505677,
+          "mean_energy": 3.615065,
+          "approx_ratio_best": 1.0,
+          "approx_ratio_mean": 0.9521,
+          "feasible_shot_pct": 100.0,
+          "depth": 37,
+          "two_q_gates": 24,
+          "exec_ms": 27.399
+        }
+      }
+    },
+    "encoding_comparison_2x2": {
+      "onehot_2x2_K3": {
+        "n_regions": 4,
+        "n_qubits": 12,
+        "quad_edges": 48,
+        "penalty": 5.6,
+        "exact_energy": 1.368449,
+        "ideal_best_energy": 1.588826,
+        "ideal_feasible_shot_pct": 21.97,
+        "ideal_depth": 13,
+        "ideal_2q_gates": 48,
+        "noisy_best_energy": 1.368449,
+        "noisy_feasible_shot_pct": 17.29,
+        "noisy_depth": 75,
+        "noisy_2q_gates": 86
+      },
+      "fusion_move_2x2_b1": {
+        "n_regions": 4,
+        "n_qubits": 4,
+        "quad_edges": 4,
+        "penalty": 0.0,
+        "exact_energy": 1.460997,
+        "ideal_best_energy": 1.460997,
+        "ideal_feasible_shot_pct": 100.0,
+        "ideal_depth": 5,
+        "ideal_2q_gates": 4,
+        "noisy_best_energy": 1.460997,
+        "noisy_feasible_shot_pct": 100.0,
+        "noisy_depth": 24,
+        "noisy_2q_gates": 8
+      }
+    }
+  },
+  "scenes": {
+    "Motorcycle": {
+      "classical_sa": {
+        "region_energy_init": 100.3753,
+        "region_energy_final": 97.2898,
+        "region_matching_final": 92.5694,
+        "region_smoothness_final": 4.7205,
+        "regions_optimized": 221,
+        "total_regions": 221,
+        "timings_ms": {
+          "preprocess_ms": 1199.233,
+          "cost_ms": 11.4,
+          "angle_opt_ms": 0.0,
+          "optimization_ms": 3602.277,
+          "communication_ms": 0.0,
+          "postprocess_ms": 87.155,
+          "gpu_refine_ms": 4.939,
+          "total_ms": 4903.852
+        },
+        "metrics_raw": {
+          "method": "Hybrid_CUDA_classical_sa_raw",
+          "scene_id": "Motorcycle",
+          "disp_mae_px": 3.8091,
+          "disp_rmse_px": 8.3101,
+          "bad_1px_pct": 50.5,
+          "bad_2px_pct": 36.55,
+          "bad_4px_pct": 23.54,
+          "depth_mae_m": 0.1886,
+          "depth_rmse_m": 0.4159,
+          "depth_rel_err_pct": 5.93,
+          "matching_energy": 148653.12,
+          "smoothness_energy": 9141.87,
+          "total_energy": 157794.99,
+          "mean_energy_per_pixel": 0.450946,
+          "valid_gt_pixels": 340043
+        },
+        "metrics_refined": {
+          "method": "Hybrid_CUDA_classical_sa",
+          "scene_id": "Motorcycle",
+          "disp_mae_px": 3.0695,
+          "disp_rmse_px": 8.0747,
+          "bad_1px_pct": 27.22,
+          "bad_2px_pct": 22.22,
+          "bad_4px_pct": 18.11,
+          "depth_mae_m": 0.1568,
+          "depth_rmse_m": 0.407,
+          "depth_rel_err_pct": 4.85,
+          "matching_energy": 119168.85,
+          "smoothness_energy": 10502.69,
+          "total_energy": 129671.54,
+          "mean_energy_per_pixel": 0.370575,
+          "valid_gt_pixels": 340043
+        },
+        "rounds_summary": [
+          {
+            "round": 1,
+            "energy_start": 100.3753,
+            "energy_end": 98.6593,
+            "energy_reduction": 1.716,
+            "total_flips": 34,
+            "tiles_improved": 10
+          },
+          {
+            "round": 2,
+            "energy_start": 98.6593,
+            "energy_end": 97.2898,
+            "energy_reduction": 1.3695,
+            "total_flips": 43,
+            "tiles_improved": 7
+          }
+        ]
+      },
+      "qaoa_ideal": {
+        "region_energy_init": 100.3753,
+        "region_energy_final": 97.3349,
+        "region_matching_final": 92.6929,
+        "region_smoothness_final": 4.642,
+        "regions_optimized": 221,
+        "total_regions": 221,
+        "timings_ms": {
+          "preprocess_ms": 1281.3,
+          "cost_ms": 18.479,
+          "angle_opt_ms": 1141.593,
+          "optimization_ms": 1642.944,
+          "communication_ms": 0.0,
+          "postprocess_ms": 89.275,
+          "gpu_refine_ms": 4.926,
+          "total_ms": 5472.006
+        },
+        "metrics_raw": {
+          "method": "Hybrid_CUDA_qaoa_ideal_raw",
+          "scene_id": "Motorcycle",
+          "disp_mae_px": 3.8138,
+          "disp_rmse_px": 8.2949,
+          "bad_1px_pct": 50.99,
+          "bad_2px_pct": 36.76,
+          "bad_4px_pct": 23.72,
+          "depth_mae_m": 0.1888,
+          "depth_rmse_m": 0.4152,
+          "depth_rel_err_pct": 5.94,
+          "matching_energy": 148800.26,
+          "smoothness_energy": 9117.75,
+          "total_energy": 157918.01,
+          "mean_energy_per_pixel": 0.451297,
+          "valid_gt_pixels": 340043
+        },
+        "metrics_refined": {
+          "method": "Hybrid_CUDA_qaoa_ideal",
+          "scene_id": "Motorcycle",
+          "disp_mae_px": 3.0721,
+          "disp_rmse_px": 8.0667,
+          "bad_1px_pct": 27.55,
+          "bad_2px_pct": 22.43,
+          "bad_4px_pct": 18.09,
+          "depth_mae_m": 0.1569,
+          "depth_rmse_m": 0.4066,
+          "depth_rel_err_pct": 4.85,
+          "matching_energy": 119191.17,
+          "smoothness_energy": 10527.5,
+          "total_energy": 129718.67,
+          "mean_energy_per_pixel": 0.370709,
+          "valid_gt_pixels": 340043
+        },
+        "rounds_summary": [
+          {
+            "round": 1,
+            "energy_start": 100.3753,
+            "energy_end": 98.5031,
+            "energy_reduction": 1.8722,
+            "total_flips": 33,
+            "tiles_improved": 9
+          },
+          {
+            "round": 2,
+            "energy_start": 98.5031,
+            "energy_end": 97.3349,
+            "energy_reduction": 1.1683,
+            "total_flips": 59,
+            "tiles_improved": 7
+          }
+        ]
+      },
+      "qaoa_noisy": {
+        "region_energy_init": 100.3753,
+        "region_energy_final": 97.3207,
+        "region_matching_final": 92.5802,
+        "region_smoothness_final": 4.7405,
+        "regions_optimized": 221,
+        "total_regions": 221,
+        "timings_ms": {
+          "preprocess_ms": 1313.134,
+          "cost_ms": 18.479,
+          "angle_opt_ms": 1140.403,
+          "optimization_ms": 18356.776,
+          "communication_ms": 0.0,
+          "postprocess_ms": 88.356,
+          "gpu_refine_ms": 4.95,
+          "total_ms": 21249.992
+        },
+        "metrics_raw": {
+          "method": "Hybrid_CUDA_qaoa_noisy_raw",
+          "scene_id": "Motorcycle",
+          "disp_mae_px": 3.7907,
+          "disp_rmse_px": 8.2491,
+          "bad_1px_pct": 50.55,
+          "bad_2px_pct": 36.67,
+          "bad_4px_pct": 23.55,
+          "depth_mae_m": 0.188,
+          "depth_rmse_m": 0.414,
+          "depth_rel_err_pct": 5.91,
+          "matching_energy": 148646.96,
+          "smoothness_energy": 9172.62,
+          "total_energy": 157819.58,
+          "mean_energy_per_pixel": 0.451016,
+          "valid_gt_pixels": 340043
+        },
+        "metrics_refined": {
+          "method": "Hybrid_CUDA_qaoa_noisy",
+          "scene_id": "Motorcycle",
+          "disp_mae_px": 3.0508,
+          "disp_rmse_px": 8.0237,
+          "bad_1px_pct": 27.32,
+          "bad_2px_pct": 22.26,
+          "bad_4px_pct": 17.99,
+          "depth_mae_m": 0.1563,
+          "depth_rmse_m": 0.4055,
+          "depth_rel_err_pct": 4.83,
+          "matching_energy": 118995.91,
+          "smoothness_energy": 10612.58,
+          "total_energy": 129608.49,
+          "mean_energy_per_pixel": 0.370395,
+          "valid_gt_pixels": 340043
+        },
+        "rounds_summary": [
+          {
+            "round": 1,
+            "energy_start": 100.3753,
+            "energy_end": 98.5182,
+            "energy_reduction": 1.8571,
+            "total_flips": 28,
+            "tiles_improved": 8
+          },
+          {
+            "round": 2,
+            "energy_start": 98.5182,
+            "energy_end": 97.3207,
+            "energy_reduction": 1.1975,
+            "total_flips": 57,
+            "tiles_improved": 8
+          }
+        ]
+      }
+    },
+    "Vintage": {
+      "classical_sa": {
+        "region_energy_init": 103.2395,
+        "region_energy_final": 94.6645,
+        "region_matching_final": 85.0015,
+        "region_smoothness_final": 9.663,
+        "regions_optimized": 221,
+        "total_regions": 221,
+        "timings_ms": {
+          "preprocess_ms": 1348.747,
+          "cost_ms": 177.445,
+          "angle_opt_ms": 0.0,
+          "optimization_ms": 3715.598,
+          "communication_ms": 0.0,
+          "postprocess_ms": 37.084,
+          "gpu_refine_ms": 0.646,
+          "total_ms": 5116.565
+        },
+        "metrics_raw": {
+          "method": "Hybrid_CUDA_classical_sa_raw",
+          "scene_id": "Vintage",
+          "disp_mae_px": 5.1825,
+          "disp_rmse_px": 8.5459,
+          "bad_1px_pct": 75.84,
+          "bad_2px_pct": 58.99,
+          "bad_4px_pct": 38.25,
+          "depth_mae_m": 0.1142,
+          "depth_rmse_m": 0.1925,
+          "depth_rel_err_pct": 5.42,
+          "matching_energy": 134088.32,
+          "smoothness_energy": 8436.65,
+          "total_energy": 142524.98,
+          "mean_energy_per_pixel": 0.415864,
+          "valid_gt_pixels": 332549
+        },
+        "metrics_refined": {
+          "method": "Hybrid_CUDA_classical_sa",
+          "scene_id": "Vintage",
+          "disp_mae_px": 4.5589,
+          "disp_rmse_px": 8.3424,
+          "bad_1px_pct": 55.16,
+          "bad_2px_pct": 46.12,
+          "bad_4px_pct": 33.6,
+          "depth_mae_m": 0.1011,
+          "depth_rmse_m": 0.188,
+          "depth_rel_err_pct": 4.79,
+          "matching_energy": 113801.43,
+          "smoothness_energy": 12173.4,
+          "total_energy": 125974.83,
+          "mean_energy_per_pixel": 0.367574,
+          "valid_gt_pixels": 332549
+        },
+        "rounds_summary": [
+          {
+            "round": 1,
+            "energy_start": 103.2395,
+            "energy_end": 97.8322,
+            "energy_reduction": 5.4073,
+            "total_flips": 74,
+            "tiles_improved": 12
+          },
+          {
+            "round": 2,
+            "energy_start": 97.8322,
+            "energy_end": 94.6645,
+            "energy_reduction": 3.1677,
+            "total_flips": 118,
+            "tiles_improved": 12
+          }
+        ]
+      },
+      "qaoa_ideal": {
+        "region_energy_init": 103.2395,
+        "region_energy_final": 95.1274,
+        "region_matching_final": 85.6304,
+        "region_smoothness_final": 9.4969,
+        "regions_optimized": 221,
+        "total_regions": 221,
+        "timings_ms": {
+          "preprocess_ms": 1925.106,
+          "cost_ms": 177.454,
+          "angle_opt_ms": 1303.982,
+          "optimization_ms": 1999.06,
+          "communication_ms": 0.0,
+          "postprocess_ms": 190.711,
+          "gpu_refine_ms": 5.007,
+          "total_ms": 6855.357
+        },
+        "metrics_raw": {
+          "method": "Hybrid_CUDA_qaoa_ideal_raw",
+          "scene_id": "Vintage",
+          "disp_mae_px": 5.1845,
+          "disp_rmse_px": 8.494,
+          "bad_1px_pct": 76.6,
+          "bad_2px_pct": 59.97,
+          "bad_4px_pct": 39.08,
+          "depth_mae_m": 0.1147,
+          "depth_rmse_m": 0.1915,
+          "depth_rel_err_pct": 5.46,
+          "matching_energy": 134895.96,
+          "smoothness_energy": 8258.16,
+          "total_energy": 143154.12,
+          "mean_energy_per_pixel": 0.4177,
+          "valid_gt_pixels": 332549
+        },
+        "metrics_refined": {
+          "method": "Hybrid_CUDA_qaoa_ideal",
+          "scene_id": "Vintage",
+          "disp_mae_px": 4.5509,
+          "disp_rmse_px": 8.287,
+          "bad_1px_pct": 55.94,
+          "bad_2px_pct": 47.0,
+          "bad_4px_pct": 34.22,
+          "depth_mae_m": 0.1013,
+          "depth_rmse_m": 0.1869,
+          "depth_rel_err_pct": 4.81,
+          "matching_energy": 114663.01,
+          "smoothness_energy": 12184.11,
+          "total_energy": 126847.12,
+          "mean_energy_per_pixel": 0.370119,
+          "valid_gt_pixels": 332549
+        },
+        "rounds_summary": [
+          {
+            "round": 1,
+            "energy_start": 103.2395,
+            "energy_end": 98.2721,
+            "energy_reduction": 4.9674,
+            "total_flips": 75,
+            "tiles_improved": 12
+          },
+          {
+            "round": 2,
+            "energy_start": 98.2721,
+            "energy_end": 95.1274,
+            "energy_reduction": 3.1448,
+            "total_flips": 125,
+            "tiles_improved": 12
+          }
+        ]
+      },
+      "qaoa_noisy": {
+        "region_energy_init": 103.2395,
+        "region_energy_final": 95.5796,
+        "region_matching_final": 85.5576,
+        "region_smoothness_final": 10.022,
+        "regions_optimized": 221,
+        "total_regions": 221,
+        "timings_ms": {
+          "preprocess_ms": 1540.852,
+          "cost_ms": 177.448,
+          "angle_opt_ms": 1056.768,
+          "optimization_ms": 31047.939,
+          "communication_ms": 0.0,
+          "postprocess_ms": 190.89,
+          "gpu_refine_ms": 5.041,
+          "total_ms": 34211.003
+        },
+        "metrics_raw": {
+          "method": "Hybrid_CUDA_qaoa_noisy_raw",
+          "scene_id": "Vintage",
+          "disp_mae_px": 5.9854,
+          "disp_rmse_px": 14.0526,
+          "bad_1px_pct": 76.59,
+          "bad_2px_pct": 60.27,
+          "bad_4px_pct": 39.07,
+          "depth_mae_m": 0.1206,
+          "depth_rmse_m": 0.2285,
+          "depth_rel_err_pct": 5.71,
+          "matching_energy": 135331.38,
+          "smoothness_energy": 8987.84,
+          "total_energy": 144319.22,
+          "mean_energy_per_pixel": 0.421099,
+          "valid_gt_pixels": 332549
+        },
+        "metrics_refined": {
+          "method": "Hybrid_CUDA_qaoa_noisy",
+          "scene_id": "Vintage",
+          "disp_mae_px": 5.3586,
+          "disp_rmse_px": 13.9345,
+          "bad_1px_pct": 55.9,
+          "bad_2px_pct": 46.56,
+          "bad_4px_pct": 34.23,
+          "depth_mae_m": 0.1076,
+          "depth_rmse_m": 0.2255,
+          "depth_rel_err_pct": 5.08,
+          "matching_energy": 115166.05,
+          "smoothness_energy": 12750.91,
+          "total_energy": 127916.97,
+          "mean_energy_per_pixel": 0.37324,
+          "valid_gt_pixels": 332549
+        },
+        "rounds_summary": [
+          {
+            "round": 1,
+            "energy_start": 103.2395,
+            "energy_end": 98.8893,
+            "energy_reduction": 4.3502,
+            "total_flips": 92,
+            "tiles_improved": 12
+          },
+          {
+            "round": 2,
+            "energy_start": 98.8893,
+            "energy_end": 95.5796,
+            "energy_reduction": 3.3097,
+            "total_flips": 121,
+            "tiles_improved": 12
+          }
+        ]
+      }
+    },
+    "Adirondack": {
+      "classical_sa": {
+        "region_energy_init": 104.8214,
+        "region_energy_final": 99.2026,
+        "region_matching_final": 90.7503,
+        "region_smoothness_final": 8.4523,
+        "regions_optimized": 221,
+        "total_regions": 221,
+        "timings_ms": {
+          "preprocess_ms": 1603.809,
+          "cost_ms": 140.455,
+          "angle_opt_ms": 0.0,
+          "optimization_ms": 9024.13,
+          "communication_ms": 0.0,
+          "postprocess_ms": 98.479,
+          "gpu_refine_ms": 4.913,
+          "total_ms": 10754.84
+        },
+        "metrics_raw": {
+          "method": "Hybrid_CUDA_classical_sa_raw",
+          "scene_id": "Adirondack",
+          "disp_mae_px": 3.1998,
+          "disp_rmse_px": 7.3833,
+          "bad_1px_pct": 45.19,
+          "bad_2px_pct": 30.59,
+          "bad_4px_pct": 17.84,
+          "depth_mae_m": 0.0905,
+          "depth_rmse_m": 0.2138,
+          "depth_rel_err_pct": 3.92,
+          "matching_energy": 151512.61,
+          "smoothness_energy": 6163.89,
+          "total_energy": 157676.5,
+          "mean_energy_per_pixel": 0.440634,
+          "valid_gt_pixels": 355721
+        },
+        "metrics_refined": {
+          "method": "Hybrid_CUDA_classical_sa",
+          "scene_id": "Adirondack",
+          "disp_mae_px": 2.6097,
+          "disp_rmse_px": 7.2115,
+          "bad_1px_pct": 26.5,
+          "bad_2px_pct": 20.14,
+          "bad_4px_pct": 14.29,
+          "depth_mae_m": 0.0752,
+          "depth_rmse_m": 0.2098,
+          "depth_rel_err_pct": 3.23,
+          "matching_energy": 132145.9,
+          "smoothness_energy": 9107.63,
+          "total_energy": 141253.53,
+          "mean_energy_per_pixel": 0.394739,
+          "valid_gt_pixels": 355721
+        },
+        "rounds_summary": [
+          {
+            "round": 1,
+            "energy_start": 104.8214,
+            "energy_end": 100.3512,
+            "energy_reduction": 4.4702,
+            "total_flips": 56,
+            "tiles_improved": 12
+          },
+          {
+            "round": 2,
+            "energy_start": 100.3512,
+            "energy_end": 99.2026,
+            "energy_reduction": 1.1486,
+            "total_flips": 101,
+            "tiles_improved": 10
+          }
+        ]
+      },
+      "qaoa_ideal": {
+        "region_energy_init": 104.8214,
+        "region_energy_final": 99.5177,
+        "region_matching_final": 90.951,
+        "region_smoothness_final": 8.5666,
+        "regions_optimized": 221,
+        "total_regions": 221,
+        "timings_ms": {
+          "preprocess_ms": 1582.589,
+          "cost_ms": 147.686,
+          "angle_opt_ms": 969.063,
+          "optimization_ms": 1632.589,
+          "communication_ms": 0.0,
+          "postprocess_ms": 89.967,
+          "gpu_refine_ms": 4.934,
+          "total_ms": 5711.743
+        },
+        "metrics_raw": {
+          "method": "Hybrid_CUDA_qaoa_ideal_raw",
+          "scene_id": "Adirondack",
+          "disp_mae_px": 3.1654,
+          "disp_rmse_px": 7.3586,
+          "bad_1px_pct": 44.8,
+          "bad_2px_pct": 29.76,
+          "bad_4px_pct": 17.35,
+          "depth_mae_m": 0.0897,
+          "depth_rmse_m": 0.213,
+          "depth_rel_err_pct": 3.9,
+          "matching_energy": 151258.57,
+          "smoothness_energy": 6393.35,
+          "total_energy": 157651.92,
+          "mean_energy_per_pixel": 0.440565,
+          "valid_gt_pixels": 355721
+        },
+        "metrics_refined": {
+          "method": "Hybrid_CUDA_qaoa_ideal",
+          "scene_id": "Adirondack",
+          "disp_mae_px": 2.5972,
+          "disp_rmse_px": 7.1981,
+          "bad_1px_pct": 26.42,
+          "bad_2px_pct": 19.99,
+          "bad_4px_pct": 14.08,
+          "depth_mae_m": 0.0748,
+          "depth_rmse_m": 0.2092,
+          "depth_rel_err_pct": 3.23,
+          "matching_energy": 132402.82,
+          "smoothness_energy": 9188.25,
+          "total_energy": 141591.06,
+          "mean_energy_per_pixel": 0.395683,
+          "valid_gt_pixels": 355721
+        },
+        "rounds_summary": [
+          {
+            "round": 1,
+            "energy_start": 104.8214,
+            "energy_end": 100.7157,
+            "energy_reduction": 4.1056,
+            "total_flips": 52,
+            "tiles_improved": 12
+          },
+          {
+            "round": 2,
+            "energy_start": 100.7157,
+            "energy_end": 99.5177,
+            "energy_reduction": 1.1981,
+            "total_flips": 104,
+            "tiles_improved": 11
+          }
+        ]
+      },
+      "qaoa_noisy": {
+        "region_energy_init": 104.8214,
+        "region_energy_final": 99.4665,
+        "region_matching_final": 90.8801,
+        "region_smoothness_final": 8.5864,
+        "regions_optimized": 221,
+        "total_regions": 221,
+        "timings_ms": {
+          "preprocess_ms": 1582.462,
+          "cost_ms": 147.715,
+          "angle_opt_ms": 994.139,
+          "optimization_ms": 30229.777,
+          "communication_ms": 0.0,
+          "postprocess_ms": 89.855,
+          "gpu_refine_ms": 5.013,
+          "total_ms": 33266.656
+        },
+        "metrics_raw": {
+          "method": "Hybrid_CUDA_qaoa_noisy_raw",
+          "scene_id": "Adirondack",
+          "disp_mae_px": 3.04,
+          "disp_rmse_px": 6.7501,
+          "bad_1px_pct": 46.09,
+          "bad_2px_pct": 30.75,
+          "bad_4px_pct": 17.26,
+          "depth_mae_m": 0.0859,
+          "depth_rmse_m": 0.197,
+          "depth_rel_err_pct": 3.64,
+          "matching_energy": 151617.21,
+          "smoothness_energy": 6397.37,
+          "total_energy": 158014.58,
+          "mean_energy_per_pixel": 0.441579,
+          "valid_gt_pixels": 355721
+        },
+        "metrics_refined": {
+          "method": "Hybrid_CUDA_qaoa_noisy",
+          "scene_id": "Adirondack",
+          "disp_mae_px": 2.4404,
+          "disp_rmse_px": 6.5673,
+          "bad_1px_pct": 26.47,
+          "bad_2px_pct": 19.68,
+          "bad_4px_pct": 13.64,
+          "depth_mae_m": 0.0703,
+          "depth_rmse_m": 0.1928,
+          "depth_rel_err_pct": 2.93,
+          "matching_energy": 132039.83,
+          "smoothness_energy": 9265.11,
+          "total_energy": 141304.94,
+          "mean_energy_per_pixel": 0.394883,
+          "valid_gt_pixels": 355721
+        },
+        "rounds_summary": [
+          {
+            "round": 1,
+            "energy_start": 104.8214,
+            "energy_end": 101.0527,
+            "energy_reduction": 3.7687,
+            "total_flips": 50,
+            "tiles_improved": 11
+          },
+          {
+            "round": 2,
+            "energy_start": 101.0527,
+            "energy_end": 99.4665,
+            "energy_reduction": 1.5862,
+            "total_flips": 95,
+            "tiles_improved": 10
+          }
+        ]
+      }
+    }
+  }
+}

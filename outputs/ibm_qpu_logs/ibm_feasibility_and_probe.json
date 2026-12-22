@@ -1,0 +1,144 @@
+{
+  "account_and_backends": {
+    "checked_utc": "2026-12-22T23:41:44.675022+00:00",
+    "account": {
+      "channel": "ibm_quantum_platform",
+      "url": "https://cloud.ibm.com",
+      "instance": null,
+      "region": null,
+      "token_redacted": true
+    },
+    "instances": [
+      {
+        "name": "open-instance",
+        "plan": "open",
+        "crn_suffix": "e-aea54703ee4b::"
+      }
+    ],
+    "usage": {
+      "instance_id": "crn:v1:bluemix:public:quantum-computing:us-east:a/<redacted>:e-aea54703ee4b::",
+      "plan_id": "850b21a7-71de-4e53-9441-1abdd202f35d",
+      "usage_consumed_seconds": 0,
+      "usage_consumed_ru": 0,
+      "usage_period": {
+        "start_time": "2026-11-24T23:41:43.032Z",
+        "end_time": "2026-12-22T23:41:43.032Z"
+      },
+      "usage_limit_seconds": 600,
+      "usage_limit_ru": 10,
+      "usage_limit_reached": false,
+      "usage_remaining_seconds": 600,
+      "usage_remaining_ru": 10
+    },
+    "real_qpu_backends": [
+      {
+        "name": "ibm_kingston",
+        "num_qubits": 156,
+        "operational": true,
+        "status_msg": "active",
+        "pending_jobs": 0,
+        "processor_type": {
+          "family": "Heron",
+          "revision": "2"
+        },
+        "basis_gates": [
+          "xslow",
+          "measure_2",
+          "x",
+          "cz",
+          "if_else",
+          "sx",
+          "delay",
+          "measure_reset",
+          "measure_reset_2",
+          "id",
+          "measure",
+          "reset_2"
+        ],
+        "coupling_edges": 352,
+        "max_qubit_degree": 3
+      },
+      {
+        "name": "ibm_fez",
+        "num_qubits": 156,
+        "operational": true,
+        "status_msg": "active",
+        "pending_jobs": 1,
+        "processor_type": {
+          "family": "Heron",
+          "revision": "2"
+        },
+        "basis_gates": [
+          "xslow",
+          "measure_2",
+          "x",
+          "cz",
+          "if_else",
+          "sx",
+          "delay",
+          "measure_reset",
+          "measure_reset_2",
+          "id",
+          "measure",
+          "reset_2"
+        ],
+        "coupling_edges": 352,
+        "max_qubit_degree": 3
+      }
+    ]
+  },
+  "selected_backend": "ibm_kingston",
+  "estimate_1_round_12_tiles": {
+    "backend": "ibm_kingston",
+    "num_circuits": 12,
+    "logical_qubits_per_circuit": 25,
+    "shots_per_circuit": 1024,
+    "total_shots": 12288,
+    "isa_depth_mean": 82.8,
+    "isa_depth_max": 116,
+    "isa_2q_depth_mean": 27.8,
+    "isa_2q_depth_max": 42,
+    "isa_2q_gates_mean": 122.1,
+    "isa_total_gates_mean": 624.6,
+    "transpile_wall_s": 1.746,
+    "estimated_qpu_seconds_range": [
+      5.2,
+      12.7
+    ]
+  },
+  "estimate_2_rounds_24_tiles_per_scene_seconds": [
+    10.4,
+    25.4
+  ],
+  "estimate_all_3_scenes_2_rounds_seconds": [
+    31.2,
+    76.2
+  ],
+  "probe_9q": {
+    "exact_energy": 3.505677,
+    "random_mean_energy": 4.649372,
+    "ideal_sim_best_energy": 3.505677,
+    "ideal_sim_mean_energy": 3.551605,
+    "noisy_sim_best_energy": 3.505677,
+    "noisy_sim_mean_energy": 3.617054,
+    "real_qpu_best_energy": 3.505677,
+    "real_qpu_mean_energy": 3.660777,
+    "real_qpu_job": {
+      "scene_id": "Motorcycle_probe9q",
+      "round": 1,
+      "color_batch": 0,
+      "backend": "ibm_kingston",
+      "job_id": "dclglh4f4m3s73chm82g",
+      "job_status": "DONE",
+      "submitted_utc": "2026-12-22T23:41:53.798751+00:00",
+      "completed_utc": "2026-12-22T23:42:00.930364+00:00",
+      "num_circuits": 1,
+      "shots": 512,
+      "qpu_usage_seconds": 3.0,
+      "wall_roundtrip_ms": 7131.85,
+      "isa_depth_mean": 56.0,
+      "isa_2q_depth_mean": 17.0,
+      "isa_2q_gates_mean": 43.0
+    }
+  }
+}

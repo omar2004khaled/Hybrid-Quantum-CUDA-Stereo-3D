@@ -1,0 +1,58 @@
+# Selected Real Stereo Benchmark Scenes
+# Attribution:
+#   Middlebury Stereo Evaluation 2014:
+#   D. Scharstein, H. Hirschmuller, Y. Kitajima, G. Krathwohl, N. Nesic, X. Wang, P. Westling,
+#   "High-Resolution Stereo Datasets with Subpixel-Accurate Ground Truth," GCPR 2014.
+#   https://vision.middlebury.edu/stereo/data/scenes2014/
+
+target_width: 720  # ~quarter-res (720x486 -> ~350k dense 3D points per scene)
+
+scenes:
+  - id: Motorcycle
+    dataset: Middlebury2014
+    variant: perfect
+    dir: data/raw/middlebury2014/Motorcycle-perfect
+    url: https://vision.middlebury.edu/stereo/data/scenes2014/zip/Motorcycle-perfect.zip
+    left: im0.png
+    right: im1.png
+    disp_gt: disp0.pfm
+    calib: calib.txt
+    baseline_unit: mm
+    rationale: "Highest overall suitability score (89.6/100); sharpest fine mechanical geometry, richest texture (mean grad 68.5), 97.2% GT coverage, strong 2.10x foreground-background depth separation."
+
+  - id: Vintage
+    dataset: Middlebury2014
+    variant: perfect
+    dir: data/raw/middlebury2014/Vintage-perfect
+    url: https://vision.middlebury.edu/stereo/data/scenes2014/zip/Vintage-perfect.zip
+    left: im0.png
+    right: im1.png
+    disp_gt: disp0.pfm
+    calib: calib.txt
+    baseline_unit: mm
+    rationale: "Second-highest suitability score (88.1/100); largest depth variation (2.56x, 1.35-3.46 m), sharp edges mixed with smooth monitor casings that test MRF smoothness, 97.0% GT coverage, 0.22 px epipolar error."
+
+  - id: Adirondack
+    dataset: Middlebury2014
+    variant: perfect
+    dir: data/raw/middlebury2014/Adirondack-perfect
+    url: https://vision.middlebury.edu/stereo/data/scenes2014/zip/Adirondack-perfect.zip
+    left: im0.png
+    right: im1.png
+    disp_gt: disp0.pfm
+    calib: calib.txt
+    baseline_unit: mm
+    rationale: "Highest GT coverage (99.4%) and tightest epipolar alignment (0.14 px); iconic recognizable 3D wooden chair/blanket/books geometry with low-texture areas where global MRF/QAOA regularization makes a clear measurable impact."
+
+rectification_validation_scene:
+  id: Motorcycle-imperfect
+  dataset: Middlebury2014
+  variant: imperfect
+  dir: data/raw/middlebury2014/Motorcycle-imperfect
+  url: https://vision.middlebury.edu/stereo/data/scenes2014/zip/Motorcycle-imperfect.zip
+  left: im0.png
+  right: im1.png
+  disp_gt: disp0.pfm
+  calib: calib.txt
+  baseline_unit: mm
+  rationale: "Miscalibrated Middlebury 2014 pair used specifically to validate uncalibrated stereo rectification and epipolar alignment error reduction."
