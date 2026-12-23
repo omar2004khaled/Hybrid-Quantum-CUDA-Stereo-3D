@@ -20,7 +20,7 @@ Our Phase 3A scaling study on `FakeKingston` (156-qubit IBM Heron R2) empiricall
 On an RTX 3060 Laptop GPU, warm Native CUDA AD-Census + 8-direction SGM runs end-to-end in **`0.090–0.094 s`** (`340–348 MB` VRAM). Executing 12 batched `SamplerV2` jobs (`138` circuits, `141,312` shots) on remote cloud `ibm_kingston` requires **`70.0 s` billed QPU** (`92–163 s` active window, `15.8–17.2 s` queue wait, **`170–233 s` total wall time**)—a **~1,800×–2,500×** wall-time gap that precludes real-time vision on cloud QPUs today.
 
 ### 1.5 Two-View Passive Stereo Occlusion Limits
-Two-view passive stereo cannot observe surfaces hidden behind foreground objects (e.g., behind motorcycle wheels or behind chair slats). Our discontinuity-aware organized meshing (`10 cm` edge-length cutoff) intentionally leaves unseen regions open rather than hallucinating fabricated geometry, preserving geometric honesty (`4.4–6.7 mm` median 3D error) at the expense of watertight mesh completeness.
+Two-view passive stereo cannot observe surfaces hidden behind foreground objects (e.g., behind motorcycle wheels or behind chair slats). Our discontinuity-aware organized meshing (`5.5 cm` orthogonal / `8.0 cm` diagonal edge-length cutoff, `0` bridging triangles `> 10 cm`) intentionally leaves unseen regions open rather than hallucinating fabricated geometry, preserving geometric honesty (`4.4–6.7 mm` median 3D error) at the expense of watertight mesh completeness.
 
 ---
 

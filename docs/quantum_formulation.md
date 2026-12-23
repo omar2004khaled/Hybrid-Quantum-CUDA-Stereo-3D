@@ -47,7 +47,7 @@ Our forensic audit of v1 (`docs/forensic_audit_report.md`) proved that Real IBM 
    Optimal $(\gamma^*, \beta^*)$ are computed classically in milliseconds via the closed-form $O(|E|)$ analytical expectation formula (Ozaeta et al. 2022, verified to `< 1e-10` vs. Qiskit `Statevector`). Overlapping tiles are partitioned into **4 conflict-free color batches** (`(tile_row % 2, tile_col % 2)`), so every full-image sweep across 825–1,073 fine regions requires **only 4 batched `SamplerV2` jobs per round**!
 
 5. **Consistent Surface Recovery (Applied Identically Across All Hybrid Solvers):**
-   Local ridge-regularized slanted planes $d(x, y) = D_r^* + a_r(x - \bar{x}_r) + b_r(y - \bar{y}_r)$ anchored strictly to same-surface QAOA neighbors ($|D_s^* - D_r^*| \le 4.5$ px, $w_{rs} \ge 0.22$), followed by narrow-band CUDA subpixel matching ($\pm 3$ px) + edge-preserving joint bilateral polish. Both **raw discrete superpixel metrics** and **refined metrics** are always reported.
+   Local ridge-regularized slanted planes $d(x, y) = D_r^* + a_r(x - \bar{x}_r) + b_r(y - \bar{y}_r)$ anchored strictly to same-surface QAOA neighbors ($|D_s^* - D_r^*| \le 4.5$ px, $w_{rs} \ge 0.22$), followed by narrow-band CUDA subpixel matching ($\pm 4$ px in selected v2 `F8`, vs. $\pm 3$ px in Phase 3 ablation) + edge-preserving joint bilateral polish. Both **raw discrete superpixel metrics** and **refined metrics** are always reported.
 
 ---
 

@@ -131,7 +131,7 @@ Complete metric tables (including RMSE, Bad-1/2/3/4px, Non-Occ, Left-Occ, Bounda
 
 ## 5. Dense 3D Reconstruction Quality & Visual Evidence
 
-Using native CUDA 3D back-projection (`0.05–1.00 ms`), flying-pixel depth-gradient masking, Open3D statistical outlier rejection, and strict 10 cm edge-length-gated organized triangulation (never fabricating hidden occluded geometry), we generated dense RGB `.ply` point clouds (`305k–327k` clean points), discontinuity-aware `.ply` meshes (`588k–660k` triangles), interactive Plotly WebGL HTML viewers, 4-angle (`Front / Side / Elevated / Oblique`) renders, and 5-way side-by-side 3D comparison sheets for all 4 scenes:
+Using native CUDA 3D back-projection (`0.05–1.00 ms`), flying-pixel depth-gradient masking, Open3D statistical outlier rejection, and strict 5.5 cm orthogonal / 8.0 cm diagonal edge-length-gated organized triangulation (never fabricating hidden occluded geometry), we generated dense RGB `.ply` point clouds (`305k–327k` clean points), discontinuity-aware `.ply` meshes (`588k–660k` triangles), interactive Plotly WebGL HTML viewers, 4-angle (`Front / Side / Elevated / Oblique`) renders, and 5-way side-by-side 3D comparison sheets for all 4 scenes:
 - **Real `ibm_kingston` QPU 3D accuracy:** Median 3D error **`4.39–6.67 mm`** across all 4 scenes; outperforms OpenCV CPU `StereoSGBM` on 3D Chamfer distance on **`Motorcycle` (`12.59 vs 15.65 mm`)**, **`Piano` (`29.63 vs 31.36 mm`)**, and **`Adirondack` (`10.15 vs 17.83 mm`)**, with crisp object silhouettes (motorcycle spokes/tank, piano keys/guitar/lamp, slatted chair/mug/textbooks, toy blocks/chairs) and zero bridging artifacts.
 
 ---

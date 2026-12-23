@@ -137,8 +137,8 @@ Machine-readable CSV with per-job metrics: [`outputs/v2_ibm_qpu/v2_ibm_qpu_jobs_
 ### 4.5 Preserved v1 Baseline Jobs (`9/9 DONE`, Independently Re-Verified Bit-for-Bit)
 Full v1 forensic re-verification (all 25 PUBs bit-for-bit count-matched against live IBM Quantum): [`docs/forensic_audit_report.md`](forensic_audit_report.md) and [`docs/phase5_ibm_qpu_report.md`](phase5_ibm_qpu_report.md).
 - Probe (9q): `dclglh4f4m3s73chm82g` (`0.037275 RUs`, `3.0 s`)
-- `Motorcycle` Round 1 (`b0..b3`): `dclglr63bgfs73drqq2g`, `dclglvm3bgfs73drqq90`, `dclgm4e3bgfs73drqqdg`, `dclgm963bgfs73drqqh0`
-- `Motorcycle` Round 2 (`b0..b3`): `dclgmdu3bgfs73drqqkg`, `dclgmi4f4m3s73chm95g`, `dclgmm9kg2os73enqijg`, `dclgmqm3bgfs73drqr1g` (`0.388644 RUs`, `28.0 s`).
+- `Motorcycle` Round 1 (`b0..b3`): `dclglqcs3rfc73bdndi0`, `dclglshkg2os73enqmq0`, `dclglupkg2os73enqmt0`, `dclgm0kf4m3s73chm8k0`
+- `Motorcycle` Round 2 (`b0..b3`): `dclgm3cs3rfc73bdndtg`, `dclgm5kf4m3s73chm8pg`, `dclgm7pkg2os73enqn6g`, `dclgm9sf4m3s73chm8ug` (`0.388644 RUs`, `28.0 s`).
 
 ---
 
