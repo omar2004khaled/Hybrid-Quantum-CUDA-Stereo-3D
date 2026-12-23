@@ -1,0 +1,83 @@
+\chapter{Background and Related Work}
+\label{ch:background}
+
+\section{Stereo Vision Fundamentals, Calibration, and Rectification}
+
+Two-view stereo reconstruction recovers 3D structure from two perspective cameras imaging a scene from distinct spatial positions~\cite{Hartley2004}. Each camera $k \in \{0,1\}$ is described by a $3\times 3$ intrinsic matrix $\mathbf{K}_k$ containing focal lengths $(f_x, f_y)$ and principal point $(c_{xk}, c_{yk})$, together with the relative rotation $\mathbf{R}$ and translation $\mathbf{t}$ separating the camera centers (baseline $B = \|\mathbf{t}\|_2$).
+
+In an unrectified stereo pair, the correspondence of a point $\mathbf{p}_L$ in the left image lies along a general slanted epipolar line in the right image. \emph{Stereo rectification} applies planar projective homographies to align both image planes so that optical axes are parallel and all epipolar lines coincide with horizontal image scanlines ($y_L = y_R$)~\cite{Hartley2004}. Consequently, correspondence search collapses from a 2D search to a 1D scan along the same row:
+\begin{equation}
+  \mathbf{p}_R = (x - d,\; y), \qquad d \in \{0, 1, \dots, D_{\max} - 1\}.
+\end{equation}
+For a rectified stereo pair with equal focal lengths $f_x = f_y$, baseline $B$ (in meters), and horizontal principal-point offset $d_{\text{offs}} = c_{x1} - c_{x0}$, a pixel $(x,y)$ with disparity $d > 0$ triangulates to 3D camera coordinates:
+\begin{equation}
+  Z = \frac{B \cdot f_x}{d + d_{\text{offs}}}, \qquad
+  X = \frac{(x - c_{x0}) Z}{f_x}, \qquad
+  Y = \frac{(y - c_{y0}) Z}{f_y}.
+  \label{eq:bg_backproject}
+\end{equation}
+Because depth error scales quadratically with distance ($\Delta Z \approx -\frac{Z^2}{B f_x}\Delta d$), even small subpixel disparity inaccuracies at far range produce noticeable geometric distortion, whereas multi-pixel errors at foreground boundaries create floating artifacts in 3D space.
+
+\section{Matching Costs: AD-Census and Edge-Aware Aggregation}
+
+Scharstein and Szeliski~\cite{Scharstein2002} organize dense stereo matching into four canonical stages: matching-cost computation, cost aggregation, disparity optimization, and disparity refinement. Simple intensity differences such as Sum of Absolute Differences (SAD) are highly sensitive to exposure shifts and radiometric bias between cameras.
+
+Zabih and Woodfill~\cite{Zabih1994} introduced the non-parametric \emph{Census transform}, which encodes the local intensity ordering around a pixel $p$ as a bitstring $\mathcal{C}(p)$ whose bits indicate whether each neighbor inside a $w_x \times w_y$ window is strictly darker than the center pixel. Comparing two Census bitstrings via Hamming distance is invariant to any monotonic illumination change. Mei et al.~\cite{Mei2011} demonstrated that combining RGB Absolute Difference (AD) with a $9\times 7$ Census transform via exponential normalization produces a matching cost that preserves fine color boundaries (where AD excels) while remaining robust to radiometric noise and repetitive lighting (where Census excels):
+\begin{equation}
+  C_{\text{raw}}(p, d) = \rho_{\text{exp}}\!\big(C_{\text{AD}}(p,d),\, \lambda_{\text{AD}}\big)
+  + \rho_{\text{exp}}\!\big(C_{\text{Census}}(p,d),\, \lambda_{\text{Census}}\big)
+  + \rho_{\text{exp}}\!\big(C_{\nabla_x}(p,d),\, \lambda_{\text{grad}}\big),
+  \label{eq:bg_adcensus}
+\end{equation}
+where $\rho_{\text{exp}}(c,\lambda) = 1 - \exp(-c/\lambda)$ maps each term smoothly into $[0,1)$. Aggregating $C_{\text{raw}}$ with edge-aware bilateral weights suppresses single-pixel sensor noise without bleeding costs across strong color edges.
+
+\section{Semi-Global Matching and Markov Random Fields}
+
+Local Winner-Takes-All (WTA) selection ($d(p) = \argmin_d C(p,d)$) fails in low-texture regions and half-occluded strips. Global methods explicitly model spatial coherence using a pairwise Markov Random Field (MRF) energy over image pixels (or superpixels) $\mathcal{V}$ and adjacency edges $\mathcal{E}$~\cite{Boykov2001,Scharstein2002}:
+\begin{equation}
+  E(D) = \sum_{p \in \mathcal{V}} C(p, D_p) \;+\; \lambda \sum_{(p,q) \in \mathcal{E}} w_{pq}\, \rho(D_p - D_q).
+  \label{eq:bg_mrf}
+\end{equation}
+Because minimizing Eq.~\eqref{eq:bg_mrf} globally on a 2D grid with truncated smoothness penalties is NP-hard, two dominant classical paradigms emerged:
+\begin{itemize}
+  \item \textbf{Semi-Global Matching (SGM):} Hirschm{\"u}ller~\cite{Hirschmuller2008} approximates the 2D MRF by summing independent 1D dynamic programming paths along 8 or 16 scanline directions, penalizing small 1-pixel slanted changes by $P_1$ and larger jumps by an edge-modulated penalty $P_2 \ge P_1$. SGM maps cleanly to SIMD/GPU hardware and underpins modern practical stereo systems, including OpenCV's \texttt{StereoSGBM} and our native CUDA 8-direction SGM baseline.
+  \item \textbf{Fusion Moves for MRF Optimization:} Lempitsky et al.~\cite{Lempitsky2010} showed that a multi-label MRF can be optimized by iteratively fusing two complete disparity proposals $D^{(0)}$ and $D^{(1)}$ via a binary selector $x_p \in \{0,1\}$ at each site: $D_p(x_p) = (1-x_p)D_p^{(0)} + x_p D_p^{(1)}$. Crucially, even when $\rho(\cdot)$ is a metric, the resulting binary pairwise term $Q_{pq} = E_{11} - E_{10} - E_{01} + E_{00}$ is frequently \emph{non-submodular} ($Q_{pq} < 0$), preventing exact polynomial-time graph cuts and making the binary subproblem an authentic NP-hard Quadratic Pseudo-Boolean Optimization (QPBO / QUBO) instance.
+\end{itemize}
+To compress the variable count of MRF graphs while respecting object silhouettes, Achanta et al.~\cite{Achanta2012} introduced Simple Linear Iterative Clustering (SLIC) superpixels, which cluster pixels jointly in 5D CIELAB-color and spatial $(x,y)$ space to form compact, boundary-adherent regions.
+
+\section{QUBO, Ising Hamiltonians, and QAOA}
+
+Quadratic Unconstrained Binary Optimization (QUBO) minimizes a quadratic polynomial over binary variables $\mathbf{x} \in \{0,1\}^n$~\cite{Lucas2014}:
+\begin{equation}
+  E_{\text{QUBO}}(\mathbf{x}) = c_0 + \sum_{i=1}^{n} q_i x_i + \sum_{1 \le i < j \le n} Q_{ij} x_i x_j.
+  \label{eq:bg_qubo}
+\end{equation}
+Replacing each binary variable by a spin variable $z_i \in \{-1,+1\}$ via $x_i = (1 - z_i)/2$ maps any QUBO identically onto an Ising cost Hamiltonian acting on $n$ qubits:
+\begin{equation}
+  H_C = E_0 I + \sum_{i=1}^{n} h_i Z_i + \sum_{1 \le i < j \le n} J_{ij} Z_i Z_j,
+  \label{eq:bg_ising}
+\end{equation}
+where $Z_i$ is the Pauli-$Z$ operator on qubit $i$, and computational basis state $|\mathbf{x}\rangle$ is an eigenstate of $H_C$ with eigenvalue $E_{\text{QUBO}}(\mathbf{x})$.
+
+Farhi, Goldstone, and Gutmann~\cite{Farhi2014} introduced the Quantum Approximate Optimization Algorithm (QAOA), a depth-$p$ variational quantum circuit alternating the problem unitary $U_C(\gamma) = e^{-i\gamma H_C}$ with a transverse-field mixer $U_M(\beta) = e^{-i\beta \sum_i X_i}$ starting from the uniform superposition $|+\rangle^{\otimes n}$:
+\begin{equation}
+  |\boldsymbol{\gamma}, \boldsymbol{\beta}\rangle
+  = \prod_{\ell=1}^{p} \left( e^{-i\beta_\ell \sum_i X_i}\, e^{-i\gamma_\ell H_C} \right) |+\rangle^{\otimes n}.
+  \label{eq:bg_qaoa}
+\end{equation}
+Measuring $|\boldsymbol{\gamma}, \boldsymbol{\beta}\rangle$ in the computational basis samples low-energy candidate bitstrings. For general $p$, classical variational loops require hundreds of noisy circuit evaluations on hardware; however, for $p=1$, Ozaeta, van Dam, and McMahon~\cite{Ozaeta2022} derived exact closed-form analytical expressions for $\langle \gamma, \beta | H_C | \gamma, \beta \rangle$ in $O(|\mathcal{E}|)$ classical time, enabling optimal $(\gamma^*, \beta^*)$ angles to be found classically in milliseconds before executing a single hardware sampling pass. On superconducting NISQ hardware, two-qubit gate errors and qubit idling decoherence limit usable depth~\cite{Preskill2018}; inserting XY4 dynamical decoupling (DD) sequences on idle wires~\cite{Viola1998} suppresses low-frequency dephasing without adding extra two-qubit entangling gates.
+
+\section{CUDA Parallel Computing and Hybrid Quantum-Classical Systems}
+
+NVIDIA's Compute Unified Device Architecture (CUDA)~\cite{Nickolls2008} exposes thousands of lightweight threads grouped into thread blocks that execute in lockstep warps across Streaming Multiprocessors (SMs), supported by fast on-chip shared memory and coalesced global memory transactions. Stereo matching is ideally suited to GPU execution: pixel descriptors (Sobel, Census), $H \times W \times D$ cost volumes, bilateral aggregation, and directional SGM sweeps expose massive fine-grained parallelism while comfortably fitting inside modern 6~GB laptop GPU VRAM.
+
+\section{Related Research in Quantum Computer Vision}
+
+Interest in applying quantum optimization to low-level vision correspondence has grown steadily over the past decade:
+\begin{itemize}
+  \item \textbf{Quantum Annealing for Stereo Matching:} Cruz-Santos, Venegas-Andraca, and Lanzagorta~\cite{CruzSantos2018} formulated pixel-wise stereo matching as a QUBO for D-Wave quantum annealers using one-hot disparity label encodings with quadratic penalty terms. While foundational, one-hot encoding requires $N \times D$ qubits plus dense all-to-all penalty cliques, restricting real hardware runs to tiny synthetic or severely subsampled patches and suffering high constraint violation rates under noise.
+  \item \textbf{Hybrid Classical-Quantum Optical Flow:} Braunstein, Ilg, and Golyanik~\cite{Braunstein2024} proposed a hybrid classical-quantum multi-frame optical flow pipeline combining classical feature warping with quantum QUBO optimization, demonstrating that binary move-making decompositions are dramatically more qubit-efficient than direct multi-label encodings.
+  \item \textbf{Standard Stereo Benchmarks:} Middlebury~2014~\cite{Scharstein2014} and ETH3D~\cite{Schops2017} provide structured-light and laser-scanned subpixel ground-truth datasets essential for honest quantitative evaluation rather than synthetic toy imagery.
+\end{itemize}
+
+To our knowledge, prior work has not coupled \emph{native CUDA AD-Census GPU computation} with \emph{real gate-based superconducting IBM Quantum QAOA execution} across multiple full-scene, calibrated Middlebury~2014 datasets with live bit-for-bit job verification, controlled ablation against equal-objective Simulated Annealing, and calibrated 3D mesh evaluation. The present study fills that gap while maintaining strict scientific transparency regarding current NISQ hardware limits.

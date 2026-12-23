@@ -1,0 +1,78 @@
+\chapter[IBM Quantum Ledger and Reproduction]{Verified IBM Quantum Execution Ledger and Reproduction Guide}
+\label{app:ibm_jobs}
+
+\section{Verified IBM Quantum Hardware Campaign Ledger (\texttt{ibm\_kingston})}
+
+All 58 archived IBM Quantum Runtime jobs across both the preserved v1 baseline and the upgraded v2 four-scene suite were independently verified live (read-only API query, zero new quota consumed) on 2026-12-23 against IBM Quantum Cloud (\texttt{ibm\_kingston}, 156-qubit Heron~rev~2, \texttt{simulator=False}). Table~\ref{tab:ibm_campaign_ledger} summarizes every campaign; complete job-by-job JSON records (including live physical qubit layouts recovered from \texttt{job.inputs["quantum\_program"]}) are archived in \texttt{final\_audit/data/phase1\_quantum\_audit.json}.
+
+\begin{table}[htbp]
+\centering
+\caption[Verified IBM Quantum Campaign Ledger]{Complete live-verified IBM Quantum (\texttt{ibm\_kingston}) execution ledger across all 58 jobs (exact 6-decimal RU match to \texttt{service.usage()} = 4.638904~RUs; 5.361096~RUs / 53.61\% monthly quota remaining).}
+\label{tab:ibm_campaign_ledger}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}L{2.8cm}rrrrrrr@{}}
+\toprule
+\textbf{Campaign / Scene} & \textbf{Jobs (\texttt{DONE})} & \textbf{PUBs Matched} & \textbf{Verified Shots} & \textbf{Mean ISA 2Q / CZ} & \textbf{Billed QPU} & \textbf{Queue Wait} & \textbf{Actual RUs} \\
+\midrule
+v1 9q Probe (\textit{Moto})   & 1 / 1   & 1 / 1     & 512     & 17.0 / 43.0 & 3.0~s   & 1.12~s  & 0.037275 \\
+v1 \textit{Motorcycle}        & 8 / 8   & 24 / 24   & 24,576  & 20.1 / 79.7 & 28.0~s  & 10.64~s & 0.388644 \\
+v2 25q Probe (\textit{Moto})  & 1 / 1   & 1 / 1     & 1,024   & 48.0 / 177.0 & 3.0~s   & 1.20~s  & 0.039574 \\
+v2 \textit{Motorcycle}        & 12 / 12 & 138 / 138 & 141,312 & 12.1 / 41.0 & 70.0~s  & 15.81~s & 1.042911 \\
+v2 \textit{Piano}             & 12 / 12 & 138 / 138 & 141,312 & 14.8 / 51.4 & 70.0~s  & 16.04~s & 1.043566 \\
+v2 \textit{Playtable}         & 12 / 12 & 138 / 138 & 141,312 & 16.2 / 57.6 & 70.0~s  & 17.19~s & 1.043904 \\
+v2 \textit{Adirondack}        & 12 / 12 & 138 / 138 & 141,312 & 12.6 / 43.1 & 70.0~s  & 17.09~s & 1.043030 \\
+\midrule
+\textbf{Grand Total}          & \textbf{58 / 58} & \textbf{578 / 578} & \textbf{591,360} & --- & \textbf{314.0~s} & \textbf{79.09~s} & \textbf{4.638904} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Representative Verified Job IDs:}
+\begin{itemize}
+  \item \textbf{v1 9q Probe:} \texttt{dclglh4f4m3s73chm82g} (physical qubits \texttt{[44, 45, 46, 47, 57, 66, 67, 68, 69]}, 983 XY4 delay gates).
+  \item \textbf{v1 \textit{Motorcycle} Batch~0:} \texttt{dclglqcs3rfc73bdndi0} (4 $\times$ 25q PUBs, 162 CZ, 1,278 XY4 delay gates).
+  \item \textbf{v2 25q Fine Probe (Tile~31):} \texttt{dclhace3bgfs73drsdi0} (25 physical qubits on \texttt{ibm\_kingston}, 177 CZ, 1,303 XY4 delay gates).
+  \item \textbf{v2 Full-Scene Batches (48 jobs):} Indexed per scene, scale, round, and color batch in \nolinkurl{outputs/v2_ibm_qpu/jobs/} and verified in \nolinkurl{final_audit/data/phase1_quantum_audit.json}.
+\end{itemize}
+
+\section{Exact Reproduction Commands}
+
+All classical, CUDA, simulator, archived-QPU replay, 3D reconstruction, and automated test pipelines run \textbf{100\% offline without IBM Quantum credentials}:
+
+\begin{lstlisting}[language=bash]
+# 1. Create isolated virtual environment & install dependencies
+uv venv .venv --system-site-packages
+uv pip install --python .venv\Scripts\python.exe -r requirements.txt
+.venv\Scripts\python.exe -m pip install --no-deps --no-build-isolation -e .
+
+# 2. Build Native CUDA DLL (cuda/build/stereo_cuda.dll targeting sm_86)
+powershell -ExecutionPolicy Bypass -File cuda\build_cuda.ps1
+
+# 3. Run full automated verification suite (18/18 tests: CUDA parity, QUBO, replay, security)
+.venv\Scripts\python.exe -m pytest -v
+
+# 4. Reproduce 4-scene classical, CUDA, SA, Ideal & Noisy QAOA benchmarks (seed=42)
+.venv\Scripts\python.exe scripts/v2_04_validate_sim_all_scenes.py
+
+# 5. Reproduce all 6-way disparity/depth/error sheets, 3D PLY clouds, meshes & renders
+.venv\Scripts\python.exe scripts/v2_06_generate_final_3d_and_charts.py
+
+# 6. Reproduce independent final audit (strictly offline, zero IBM quota)
+.venv\Scripts\python.exe final_audit/scripts/audit_00_inventory.py
+.venv\Scripts\python.exe final_audit/scripts/audit_02_cuda_benchmark.py
+.venv\Scripts\python.exe final_audit/scripts/audit_04_ablation_and_playtable.py
+.venv\Scripts\python.exe final_audit/scripts/audit_05_3d_geometry_and_visuals.py
+.venv\Scripts\python.exe final_audit/scripts/audit_03_accuracy_and_stats.py
+
+# 7. Interactive Open3D 3D Viewer (rotate, zoom, pan)
+.venv\Scripts\python.exe scripts/view_3d.py outputs/v2_recon_3d/Adirondack_v2_IBM_QPU_mesh.ply --mesh
+\end{lstlisting}
+
+\paragraph{IBM Quantum Cloud Live Verification (Optional, Zero Quota Consumed):}
+With local credentials stored securely outside the repository in \texttt{\textasciitilde/.qiskit/qiskit-ibm.json} (configured via \texttt{scripts/00\_configure\_ibm\_local.py}), read-only verification of all 58 jobs executes via:
+\begin{lstlisting}[language=bash]
+.venv\Scripts\python.exe final_audit/scripts/audit_01_quantum_live_and_qubo.py
+\end{lstlisting}
+Submitting \emph{new} hardware jobs (which consumes IBM Quantum RUs, $\approx 1.043\text{ RU}$/scene) is guarded by \texttt{--reserve-ru} in \texttt{scripts/v2\_05\_run\_ibm\_qpu\_v2.py}.

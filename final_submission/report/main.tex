@@ -1,0 +1,155 @@
+\documentclass[11pt,a4paper,oneside]{report}
+\usepackage{style}
+
+\begin{document}
+
+% ==============================================================================
+% TITLE PAGE
+% ==============================================================================
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+  \centering
+  \vspace*{0.4cm}
+
+  {\Large\bfseries\color{AcademicNavy} ALEXANDRIA UNIVERSITY\par}
+  \vspace{0.18cm}
+  {\large\bfseries\color{AcademicSlate} Faculty of Engineering\par}
+  \vspace{0.10cm}
+  {\normalsize\color{AcademicSlate} Department of Computer and Systems Engineering\par}
+
+  \vspace{0.55cm}
+  {\color{AcademicNavy}\rule{\textwidth}{1.5pt}\par}
+  \vspace{0.12cm}
+  {\color{RuleGray}\rule{\textwidth}{0.5pt}\par}
+
+  \vspace{1.6cm}
+  {\small\color{AcademicTeal}\bfseries\MakeUppercase{Academic Research Report}\par}
+  \vspace{0.55cm}
+
+  {\Huge\bfseries\color{AcademicNavy} Hybrid Quantum--CUDA Stereo 3D Reconstruction\par}
+  \vspace{0.55cm}
+  {\large\itshape\color{AcademicSlate}
+    An Experimental Investigation of Gate-Based Quantum Approximate Optimization (QAOA),
+    Native CUDA GPU Acceleration, and Real IBM Quantum Hardware Execution for
+    Dense Stereo Disparity Estimation and 3D Surface Reconstruction\par}
+
+  \vspace{1.6cm}
+  {\color{RuleGray}\rule{0.55\textwidth}{0.6pt}\par}
+  \vspace{1.1cm}
+
+  \begin{tabular}{rl}
+    \textbf{\color{AcademicNavy}Submitted by:}      & \textbf{Omar Khaled Hussein} \\[4pt]
+    \textbf{\color{AcademicNavy}Student ID:}        & \textbf{22010962} \\[4pt]
+    \textbf{\color{AcademicNavy}Department:}        & Computer and Systems Engineering \\[4pt]
+    \textbf{\color{AcademicNavy}Faculty:}           & Faculty of Engineering, Alexandria University \\[10pt]
+    \textbf{\color{AcademicNavy}Supervised by:}     & \textit{[Supervisor Name]} \\[4pt]
+    \textbf{\color{AcademicNavy}Course / Term:}     & \textit{[Course Code / Academic Year]} \\[4pt]
+    \textbf{\color{AcademicNavy}Submission Date:}   & \textit{[Submission Date]} \\
+  \end{tabular}
+
+  \vfill
+  {\color{RuleGray}\rule{\textwidth}{0.5pt}\par}
+  \vspace{0.12cm}
+  {\color{AcademicNavy}\rule{\textwidth}{1.5pt}\par}
+  \vspace{0.35cm}
+  {\small\color{AcademicSlate}
+    Alexandria, Egypt\par}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+% ==============================================================================
+% FRONT MATTER
+% ==============================================================================
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+Dense two-view stereo matching seeks a disparity map minimizing a global Markov Random Field (MRF) energy balancing photometric consistency against discontinuity-preserving spatial smoothness. Because exact multi-label global MRF inference with truncated smoothness penalties is NP-hard, practical stereo systems rely on fast parallel GPU heuristics such as Semi-Global Matching (SGM), while emerging gate-based quantum processors offer an alternative combinatorial optimization primitive through the Quantum Approximate Optimization Algorithm (QAOA). This research designs, implements, benchmarks, and independently audits a complete \textbf{Hybrid Quantum--CUDA Stereo 3D Reconstruction} pipeline comparing classical CPU stereo (\texttt{OpenCV StereoSGBM}), native NVIDIA CUDA stereo (RTX~3060, \texttt{sm\_86}), classical Simulated Annealing (SA), noiseless and Heron-noisy QAOA simulations, and live execution on a real 156-qubit IBM Quantum processor (\texttt{ibm\_kingston}, Heron~rev~2).
+
+Across four calibrated Middlebury~2014 scenes (\textit{Motorcycle}, \textit{Piano}, \textit{Adirondack}, and \textit{Playtable}; $720\times H$, $D=80$), nine native CUDA kernels accelerate identical AD-Census matching-cost computation by \textbf{86.0$\times$--99.0$\times$ end-to-end wall} (\textbf{330.0$\times$--375.9$\times$ GPU kernel-only}) with $3.5\times10^{-8}$--$1.1\times10^{-7}$ numerical parity against pure CPU reference code, and native CUDA 8-direction SGM runs \textbf{4.66$\times$--4.98$\times$ faster mean (6.27$\times$--6.74$\times$ median)} than CPU \texttt{StereoSGBM} while reducing disparity MAE by 23\%--43\%. For the quantum optimization stage, we replace penalty-heavy one-hot encodings (which suffer 82.7\% infeasible shots under Heron noise) with a zero-penalty \textbf{Binary Fusion-Move QUBO} over a two-scale edge-aligned SLIC superpixel hierarchy ($221 \to 1{,}073$ regions), decomposed into 4-color overlapping $5\times 5$ (25-qubit) tiles with Left-Right Consistency (LRC) confidence weighting and closed-form analytical $p=1$ QAOA angles.
+
+Independent live verification against IBM Quantum Cloud confirms \textbf{58/58 completed hardware jobs} (\textbf{578/578 PUB circuits} bit-for-bit matched, \textbf{591,360 shots}, \textbf{4.638904~RUs} billed with 53.61\% monthly quota preserved), 100\% superpixel graph coverage, and exact $0.0\text{ px}$ bit-for-bit replay into dense calibrated RGB point clouds and edge-manifold triangle meshes (zero bridging triangles $>10\text{ cm}$). Upgrading from the single-scale v1 baseline (221 regions, Motorcycle QPU MAE $3.076\text{ px}$) to the hierarchical v2 formulation ($1{,}073$ regions) reduces real-QPU disparity MAE by \textbf{38.5\%} to \textbf{1.892~px} on \textit{Motorcycle}, \textbf{1.561~px} on \textit{Piano}, and \textbf{1.615~px} on \textit{Adirondack}---significantly outperforming CPU \texttt{StereoSGBM} on \textit{Piano} ($p=1.0\times10^{-16}$) and \textit{Adirondack} ($p=3.5\times10^{-32}$) and placing second overall in 3D Chamfer distance and F-score behind dense CUDA SGM. Controlled ablation proves that live \texttt{ibm\_kingston} decisions genuinely drive $-0.27\text{ to }-1.06\text{ px}$ of error reduction over classical initialization (3.2$\times$--3.5$\times$ larger than post-refinement on \textit{Piano} and \textit{Adirondack}). However, our rigorous statistical audit demonstrates \textbf{no quantum advantage}: paired spatial-block Wilcoxon tests show real QPU and classical SA are statistically indistinguishable ($p=0.169\text{--}0.979$, median difference $0.000\text{ px}$), dense CUDA SGM remains both significantly more accurate ($0.899\text{--}1.513\text{ px}$) and over $1{,}800\times$ faster in wall-clock time, and \textit{Playtable} exposes a root-caused left-border occlusion proposal defect ($2.620\text{ px}$ QPU MAE, locally reducible to $1.557\text{ px}$ at zero RU cost).
+
+\cleardoublepage
+\tableofcontents
+\cleardoublepage
+\listoffigures
+\cleardoublepage
+\listoftables
+\cleardoublepage
+
+\chapter*{List of Abbreviations}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Abbreviation} & \textbf{Definition} \\
+\midrule
+AD-Census & Absolute Difference combined with Census Transform \\
+API & Application Programming Interface \\
+CI & Confidence Interval \\
+CPU & Central Processing Unit \\
+CUDA & Compute Unified Device Architecture (NVIDIA) \\
+CZ & Controlled-Z Two-Qubit Native Entangling Gate \\
+DD & Dynamical Decoupling (XY4 pulse sequence) \\
+GPU & Graphics Processing Unit \\
+GT & Ground Truth \\
+ISA & Instruction Set Architecture (Hardware-Native Quantum Gate Set) \\
+LRC & Left-Right Consistency \\
+MAE & Mean Absolute Error \\
+MRF & Markov Random Field \\
+NISQ & Noisy Intermediate-Scale Quantum \\
+NVML & NVIDIA Management Library \\
+PCIe & Peripheral Component Interconnect Express \\
+PLY & Polygon File Format (3D Point Cloud / Triangle Mesh) \\
+PUB & Primitive Unified Bloc (Qiskit \texttt{SamplerV2} circuit unit) \\
+QAOA & Quantum Approximate Optimization Algorithm \\
+QPU & Quantum Processing Unit \\
+QUBO & Quadratic Unconstrained Binary Optimization \\
+RMSE & Root Mean Square Error \\
+RU & IBM Quantum Runtime Resource Unit \\
+SA & Simulated Annealing \\
+SGM / SGBM & Semi-Global Matching / Semi-Global Block Matching \\
+SLIC & Simple Linear Iterative Clustering (Superpixels) \\
+VRAM & Video Random Access Memory \\
+WTA & Winner-Takes-All \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==============================================================================
+% MAIN MATTER
+% ==============================================================================
+\cleardoublepage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\include{chapters/ch01_introduction}
+\include{chapters/ch02_background_related_work}
+\include{chapters/ch03_methodology}
+\include{chapters/ch04_quantum_formulation}
+\include{chapters/ch05_cuda_implementation}
+\include{chapters/ch06_experimental_setup}
+\include{chapters/ch07_results_evaluation}
+\include{chapters/ch08_3d_reconstruction}
+\include{chapters/ch09_discussion_limitations}
+\include{chapters/ch10_conclusion_future_work}
+
+% ==============================================================================
+% BACK MATTER
+% ==============================================================================
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{Bibliography}
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\appendix
+\include{chapters/appendix_ibm_jobs}
+
+\end{document}

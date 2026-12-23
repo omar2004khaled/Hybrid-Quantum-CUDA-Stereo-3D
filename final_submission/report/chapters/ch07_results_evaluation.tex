@@ -1,0 +1,230 @@
+\chapter{Results and Evaluation}
+\label{ch:results}
+
+All numerical results in this chapter come directly from our independently recalculated audit ledger (\texttt{final\_audit/final\_benchmark\_results.csv}). Independent recalculation from raw Middlebury \texttt{disp0.pfm} ground truth and saved \texttt{.npy} disparity maps confirmed \textbf{0.000000~px} Disparity MAE discrepancy, \textbf{0.000000\%} Bad-2px discrepancy, and \textbf{0.000000~m} Depth MAE discrepancy across all 24 scene--method evaluations, as well as \textbf{0.0~px} exact bit-for-bit replay of archived \texttt{ibm\_kingston} counts across all 4 scenes.
+
+\section{Real IBM Quantum Hardware Verification and Sample Fidelity}
+
+Live read-only verification against IBM Quantum Cloud (\texttt{QiskitRuntimeService}) confirmed that \textbf{58/58 archived jobs} executed on real \texttt{ibm\_kingston} (\texttt{simulator=False}), with \textbf{578/578 PUBs (100.00\%)} matching archived measurement counts bit-for-bit (\textbf{591,360 shots}) and exact 6-decimal RU ledger agreement (\textbf{4.638904~RUs} billed == \texttt{service.usage()}). Querying live \texttt{job.inputs["quantum\_program"]} additionally verified the active 156-qubit heavy-hex physical qubit layouts and active XY4 dynamical decoupling \texttt{delay} gates (e.g., 983--1,303 delay gates per circuit).
+
+Across all \textbf{552 live 25-qubit v2 circuits}:
+\begin{itemize}
+  \item \textbf{Feasibility:} 100.0\% of all 565,248 v2 hardware shots were feasible (zero constraint violations).
+  \item \textbf{Compact ISA Depth:} Mean transpiled ISA 2Q depth was \textbf{12.1--16.2} (mean 41.0--57.6 CZ gates) because converged Fine Round-2 regions prune zero-coupling edges.
+  \item \textbf{Sample Quality vs. Exact Theory:} Mean hardware energy stayed within $\Delta E_{\text{hw}} = +0.0769 \pm 0.0956$ energy units of the exact noiseless analytical $p=1$ expectation, and the best hardware shot matched or beat the noiseless analytical expectation on \textbf{552/552 (100.0\%)} circuits (mean best minus analytical $= -0.4684$).
+  \item \textbf{25q Fine Probe Equal-Shot Check (\texttt{dclhace3bgfs73drsdi0}, 30 non-submodular edges):} Against $E_{\text{stay}} = 7.258553$, Uniform Random (1,024 shots) failed completely (best $9.1883$, mean $12.0134$), whereas Classical SA, Ideal QAOA, Noisy QAOA, and Real \texttt{ibm\_kingston} QPU all matched $7.258553$ (QPU mean $8.9974$ vs. Ideal mean $8.403$).
+\end{itemize}
+
+\section{From v1 Baseline to v2 Hierarchical Breakthrough}
+
+Figure~\ref{fig:v1_vs_v2} summarizes the quantitative impact of upgrading from the preserved v1 baseline (221 single-scale regions, 24 circuits) to our hierarchical v2 formulation (221 coarse $\to$ 1,073 fine regions, LRC confidence, Truncated Huber smoothness, 138 circuits) on \textit{Motorcycle}. Real \texttt{ibm\_kingston} Disparity MAE dropped by \textbf{38.5\%} from $3.076\text{ px}$ to \textbf{1.892~px}, Bad-2px error fell nearly in half from $22.65\%$ to \textbf{12.33\%}, and Metric Depth MAE improved by \textbf{37.8\%} ($0.160\text{ m} \to 0.0995\text{ m}$), enabling the real QPU pipeline to surpass CPU \texttt{StereoSGBM} ($1.939\text{ px}$, $0.1123\text{ m}$).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig_v1_vs_v2_breakthrough.png}
+  \caption{Accuracy progression on \textit{Motorcycle} from v1 (221 regions, 24 circuits) to v2 (1,073 hierarchical regions, 138 circuits) across Classical SA, Ideal QAOA, Noisy QAOA, and Live \texttt{ibm\_kingston} QPU relative to CPU \texttt{StereoSGBM} and Native CUDA SGM.}
+  \label{fig:v1_vs_v2}
+\end{figure}
+
+\section{Four-Scene Disparity Accuracy Comparison}
+
+Table~\ref{tab:main_mae} presents the authoritative, independently audited v2 Disparity MAE across all four Middlebury~2014 scenes (lower MAE is better), and Table~\ref{tab:full_metrics} expands the evaluation to RMSE, Bad-2px, Non-Occluded, Left-Occluded, Boundary MAE, Metric Depth MAE, and Fine MRF energy. Visual cross-scene trends appear in Figure~\ref{fig:multi_scene_6way}, and per-scene disparity and error maps for \textit{Motorcycle} and \textit{Adirondack} are illustrated in Figures~\ref{fig:disp_err_moto} and~\ref{fig:disp_err_adir}.
+
+\begin{table}[htbp]
+\centering
+\caption[Verified Four-Scene v2 Disparity MAE Comparison]{Verified v2 Disparity MAE (px, \textbf{lower is better}) across all four Middlebury~2014 scenes, independently recalculated to \texttt{0.000000~px} from \nolinkurl{final_benchmark_results.csv}. Bold indicates the best overall method per scene; underlined values indicate hybrid real-QPU results outperforming CPU \texttt{StereoSGBM}.}
+\label{tab:main_mae}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Scene} & \textbf{CPU SGBM} & \textbf{CUDA SGM} & \textbf{Classical SA} & \textbf{Ideal QAOA} & \textbf{Noisy QAOA} & \textbf{Real IBM QPU} \\
+\midrule
+Motorcycle & 1.939 & \textbf{1.136} & 1.901 & 1.839 & 1.894 & \underline{1.892} \\
+Piano      & 1.906 & \textbf{1.475} & 1.569 & 1.565 & 1.572 & \underline{1.561} \\
+Adirondack & 2.643 & \textbf{1.513} & 1.637 & 1.633 & 1.673 & \underline{1.615} \\
+Playtable  & 1.487 & \textbf{0.899} & 2.641 & 2.424 & 2.549 & 2.620 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_multi_scene_6way.png}
+  \caption{Verified 6-way multi-scene benchmark across all four Middlebury~2014 scenes comparing Disparity MAE (left) and Metric Depth MAE (right). CUDA SGM leads all four scenes; Real IBM \texttt{ibm\_kingston} QPU outperforms CPU \texttt{StereoSGBM} on \textit{Motorcycle}, \textit{Piano}, and \textit{Adirondack} (and edges out CUDA on \textit{Piano} Depth MAE, 0.0647 vs. 0.0654~m), while \textit{Playtable} exhibits the left-occlusion proposal defect.}
+  \label{fig:multi_scene_6way}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption[Comprehensive Audited Disparity, Depth, and MRF Metrics]{Comprehensive audited accuracy and MRF energy metrics across all four scenes (selected representative methods; full 24-row table archived in \nolinkurl{final_benchmark_results.csv}).}
+\label{tab:full_metrics}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+\textbf{Scene} & \textbf{Method} & \textbf{MAE} & \textbf{RMSE} & \textbf{Bad-2px} & \textbf{Non-Occ} & \textbf{Left-Occ} & \textbf{Bdry} & \textbf{Depth MAE} & \textbf{Fine $E_{\text{MRF}}$} \\
+\midrule
+\multirow{4}{*}{Motorcycle}
+ & CPU StereoSGBM   & 1.939 & 6.361 & 10.90\% & 1.900 & 3.138 & 5.922 & 0.1123~m & --- \\
+ & CUDA AD-Census   & \textbf{1.136} & \textbf{4.413} & \textbf{6.49\%} & \textbf{1.150} & \textbf{0.694} & \textbf{3.743} & \textbf{0.0689~m} & --- \\
+ & Classical SA     & 1.901 & 6.329 & 12.63\% & 1.836 & 3.894 & 4.886 & 0.1000~m & 332.04 \\
+ & \textbf{Real IBM QPU} & 1.892 & 6.339 & 12.33\% & 1.823 & 3.997 & 4.884 & 0.0995~m & 332.21 \\
+\midrule
+\multirow{4}{*}{Piano}
+ & CPU StereoSGBM   & 1.906 & 3.797 & 25.96\% & 1.785 & 5.128 & 3.144 & 0.0728~m & --- \\
+ & CUDA AD-Census   & \textbf{1.475} & 3.396 & \textbf{20.14\%} & \textbf{1.440} & \textbf{2.411} & 2.286 & 0.0654~m & --- \\
+ & Classical SA     & 1.569 & 3.053 & 25.01\% & 1.527 & 2.683 & 2.284 & 0.0650~m & 299.42 \\
+ & \textbf{Real IBM QPU} & 1.561 & \textbf{3.042} & 24.84\% & 1.519 & 2.686 & \textbf{2.270} & \textbf{0.0647~m} & 300.36 \\
+\midrule
+\multirow{4}{*}{Adirondack}
+ & CPU StereoSGBM   & 2.643 & 7.219 & 14.62\% & 2.419 & 13.102 & 6.383 & 0.0827~m & --- \\
+ & CUDA AD-Census   & \textbf{1.513} & 5.905 & \textbf{7.88\%} & \textbf{1.504} & \textbf{1.948} & \textbf{4.098} & \textbf{0.0432~m} & --- \\
+ & Classical SA     & 1.637 & 5.493 & 12.11\% & 1.552 & 5.612 & 4.240 & 0.0486~m & 324.63 \\
+ & \textbf{Real IBM QPU} & 1.615 & \textbf{5.404} & 12.03\% & 1.532 & 5.467 & 4.173 & 0.0482~m & 325.49 \\
+\midrule
+\multirow{4}{*}{Playtable}
+ & CPU StereoSGBM   & 1.487 & 3.909 & 16.15\% & 1.418 & 3.003 & 3.894 & 0.0549~m & --- \\
+ & CUDA AD-Census   & \textbf{0.899} & \textbf{2.983} & \textbf{8.48\%} & \textbf{0.881} & \textbf{1.297} & \textbf{2.546} & \textbf{0.0354~m} & --- \\
+ & Classical SA     & 2.641 & 7.792 & 23.84\% & 1.903 & 19.011 & 3.168 & 0.1014~m & 343.62 \\
+ & \textbf{Real IBM QPU} & 2.620 & 7.842 & 22.99\% & 1.891 & 18.789 & 3.155 & 0.1013~m & 344.91 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/Motorcycle_6way_disparity_error.png}
+  \caption{Six-way disparity and absolute error comparison on \textit{Motorcycle} ($720\times 486, D=80$). Real \texttt{ibm\_kingston} QPU closely matches Classical SA and Ideal QAOA while recovering clean wheel, engine, and shelf boundaries compared to CPU \texttt{StereoSGBM}.}
+  \label{fig:disp_err_moto}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/Adirondack_6way_disparity_error.png}
+  \caption{Six-way disparity and absolute error comparison on \textit{Adirondack} ($720\times 497, D=80$). Real \texttt{ibm\_kingston} QPU eliminates the broad left-edge streaking errors seen in CPU \texttt{StereoSGBM} ($1.615\text{ px}$ vs. $2.643\text{ px}$ MAE, $-38.9\%$).}
+  \label{fig:disp_err_adir}
+\end{figure}
+
+\section{Multi-Seed Confidence Intervals and Paired Statistical Tests}
+
+A naive inspection of Table~\ref{tab:main_mae} might tempt an observer to claim that Real IBM QPU outperformed Classical SA on all four scenes (by $0.007\text{--}0.022\text{ px}$). Our independent statistical audit thoroughly refutes that interpretation. Table~\ref{tab:multiseed_ci} summarizes multi-seed stochastic distributions (including \emph{equal-shot 1,024-shot} Ideal and Noisy QAOA checks that remove the shot-budget asymmetry in v2 defaults), and Table~\ref{tab:paired_tests} reports non-parametric paired Wilcoxon signed-rank tests over $1{,}335\text{--}1{,}395$ independent non-overlapping $16\times 16$ spatial blocks per scene.
+
+\begin{table}[htbp]
+\centering
+\caption[Multi-Seed Stochastic Stability and 95\% Confidence Intervals]{Multi-seed stochastic stability and 95\% confidence intervals for Disparity MAE (px), including equal-shot (1,024-shot) Ideal and Noisy QAOA comparisons.}
+\label{tab:multiseed_ci}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Scene} & \textbf{Real QPU (1024sh)} & \textbf{SA (10 seeds)} & \textbf{Ideal 512sh (10s) [95\% CI]} & \textbf{Ideal 1024sh (5s) [95\% CI]} & \textbf{Noisy 256sh (3s)} & \textbf{Noisy 1024sh} \\
+\midrule
+Motorcycle & 1.8919 & $1.9012 \pm 0.0000$ & $1.8803 \pm 0.0203$ [1.866, 1.895] & $1.8744 \pm 0.0235$ [1.845, 1.904] & $1.8881 \pm 0.0077$ & 1.8416 \\
+Piano      & 1.5612 & $1.5685 \pm 0.0000$ & $1.5813 \pm 0.0298$ [1.560, 1.603] & $1.5753 \pm 0.0247$ [1.545, 1.606] & $1.5780 \pm 0.0541$ & 1.6283 \\
+Adirondack & 1.6148 & $1.6371 \pm 0.0000$ & $1.6660 \pm 0.0234$ [1.649, 1.683] & $1.6252 \pm 0.0452$ [1.569, 1.681] & $1.6434 \pm 0.0320$ & 1.6315 \\
+Playtable  & 2.6201 & $2.6405 \pm 0.0000$ & $2.3808 \pm 0.4251$ [2.077, 2.685] & $2.6030 \pm 0.0367$ [2.558, 2.649] & $2.5569 \pm 0.0133$ & 1.5427 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption[Paired Spatial-Block Wilcoxon Signed-Rank Tests]{Paired spatial-block Wilcoxon signed-rank tests ($16\times 16$ non-overlapping blocks, $\alpha = 0.05$). NS = Not Statistically Significant.}
+\label{tab:paired_tests}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lC{3.1cm}C{3.3cm}C{3.2cm}C{3.0cm}@{}}
+\toprule
+\textbf{Scene ($N_{\text{blk}}$)} & \textbf{QPU vs. SA} & \textbf{QPU vs. CPU SGBM} & \textbf{CUDA vs. QPU} & \textbf{CUDA vs. CPU} \\
+\midrule
+Motorcycle (1,350) & $\text{med } 0.000$, $p=0.979$ (\textbf{NS}) & $\Delta\mu=-0.065$, $p=3.6\times 10^{-4}$ (mixed) & $p=4.4\times 10^{-49}$ (\textbf{CUDA}) & $p=1.8\times 10^{-31}$ (\textbf{CUDA}) \\
+Piano (1,335)      & $\text{med } 0.000$, $p=0.215$ (\textbf{NS}) & $\Delta\mu=-0.374$, $p=1.0\times 10^{-16}$ (\textbf{QPU}) & $p=2.1\times 10^{-11}$ (\textbf{CUDA}) & $p=2.7\times 10^{-45}$ (\textbf{CUDA}) \\
+Adirondack (1,395) & $\text{med } 0.000$, $p=0.304$ (\textbf{NS}) & $\Delta\mu=-1.025$, $p=3.5\times 10^{-32}$ (\textbf{QPU}) & $p=2.2\times 10^{-4}$ (\textbf{CUDA}) & $p=2.1\times 10^{-53}$ (\textbf{CUDA}) \\
+Playtable (1,346)  & $\text{med } 0.000$, $p=0.169$ (\textbf{NS}) & $\Delta\mu=+0.991$, $p=1.2\times 10^{-3}$ (CPU mean) & $p=1.4\times 10^{-55}$ (\textbf{CUDA}) & $p=1.1\times 10^{-96}$ (\textbf{CUDA}) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Three clear statistical conclusions follow from Tables~\ref{tab:multiseed_ci} and~\ref{tab:paired_tests}:
+\begin{enumerate}
+  \item \textbf{Real IBM QPU vs. Classical SA is a Statistical Tie (No Quantum Advantage):} Across all 4 scenes, Classical SA is completely deterministic ($\text{std}=0.0000$), achieves slightly lower MRF energy, and exhibits a median block difference of exactly $0.000\text{ px}$ against Real QPU ($p = 0.169\text{--}0.979$). The tiny single-run numerical edge ($0.007\text{--}0.022\text{ px}$) is purely finite-shot variance.
+  \item \textbf{Real Hardware Tracks Ideal QAOA Faithfully:} Live \texttt{ibm\_kingston} falls strictly inside the equal-shot (1,024-shot) Ideal QAOA 95\% confidence interval on \textbf{all 4 scenes}, proving genuine physical circuit fidelity on Heron~R2.
+  \item \textbf{Statistically Significant System Ordering:} Native CUDA AD-Census SGM significantly beats both CPU \texttt{StereoSGBM} ($p < 10^{-30}$) and Real IBM QPU ($p \le 2.2\times 10^{-4}$) on all 4 scenes; Real IBM QPU significantly beats CPU \texttt{StereoSGBM} on \textit{Piano} ($p=1.0\times 10^{-16}$) and \textit{Adirondack} ($p=3.5\times 10^{-32}$).
+\end{enumerate}
+
+\section{Controlled Quantum Ablation Study}
+
+To prove that \texttt{ibm\_kingston} genuinely optimizes disparity---rather than having classical post-refinement do all the work---we ran a controlled A--G ablation applying the \emph{exact same} cost volumes, superpixel graphs, slanted-plane fitting, and $\pm 4\text{ px}$ CUDA narrow-band refinement to: (A0/B0) Fine Local Init with zero MRF, (A1/B1) Coarse Projected Init with zero MRF, (G) Uniform Random-1024 control with the same energy guard, (F) Classical SA, (C) Ideal QAOA, (D) Noisy QAOA, and (E) Bit-for-bit Replayed Live \texttt{ibm\_kingston} QPU. Figure~\ref{fig:ablation_stats} and Table~\ref{tab:ablation} report the complete stage-by-stage breakdown.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_ablation_and_stats.png}
+  \caption{Controlled A--G quantum ablation and statistical significance summary across all four scenes. Left: under identical initialization and identical refinement, Real IBM \texttt{ibm\_kingston} cuts MAE by $-0.27\text{ to }-1.06\text{ px}$ relative to No-MRF Fine Init and beats Random-1024 on 3/4 scenes. Right: multi-seed QAOA intervals and paired Wilcoxon $p$-values confirm statistical parity with Classical SA.}
+  \label{fig:ablation_stats}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption[Controlled Quantum Ablation Isolating Real IBM QPU Gain]{Controlled ablation isolating the exact contribution of Real IBM \texttt{ibm\_kingston} QPU optimization vs. classical initialization, Random-1024 control, and classical post-refinement (Disparity MAE in px).}
+\label{tab:ablation}
+\scriptsize
+\setlength{\tabcolsep}{4.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Scene} & \textbf{B0: Fine No-MRF} & \textbf{B1: Coarse No-MRF} & \textbf{G: Random-1024} & \textbf{E: Real QPU (Raw $\to$ Ref)} & \textbf{QPU Gain vs. B0} & \textbf{All Refine Gain} & \textbf{Beneficial Flips} \\
+\midrule
+Motorcycle & 2.327 & 2.694 & 1.974 & $2.289 \to \mathbf{1.892}$ & \textbf{$-0.435\text{ px}$} & $-0.397\text{ px}$ & 85.7\% (630/1073) \\
+Piano      & 2.606 & 2.033 & 1.651 & $1.884 \to \mathbf{1.561}$ & \textbf{$-1.045\text{ px}$} & $-0.322\text{ px}$ & 76.6\% (666/1067) \\
+Adirondack & 2.678 & 2.247 & 1.694 & $1.923 \to \mathbf{1.615}$ & \textbf{$-1.063\text{ px}$} & $-0.308\text{ px}$ & 81.5\% (530/1073) \\
+Playtable  & 2.887 & 3.583 & 1.922$^*$ & $3.047 \to \mathbf{2.620}$ & \textbf{$-0.267\text{ px}$} & $-0.426\text{ px}$ & 76.6\% (725/1073) \\
+\bottomrule
+\multicolumn{8}{l}{\scriptsize $^*$On \textit{Playtable}, Random-1024 escaped the misspecified left-border energy trap that both low-energy SA and QPU minimized (diagnosed in Chapter~\ref{ch:recon_3d}).}
+\end{tabular}}
+\end{table}
+
+Crucially, classical refinement \textbf{never erases} the QPU contribution: on \textit{Piano} and \textit{Adirondack}, the live \texttt{ibm\_kingston} MRF stage contributes \textbf{$-1.045\text{ px}$ and $-1.063\text{ px}$} of error reduction---\textbf{3.2$\times$ to 3.5$\times$ larger} than slanted-plane fitting and $\pm 4\text{ px}$ CUDA refinement combined ($0.31\text{--}0.32\text{ px}$). Live QPU decisions flip 49.4\%--67.6\% of regions relative to coarse initialization with \textbf{76.6\%--85.7\% beneficial flip accuracy}, resolving large occluded outliers (e.g., cutting \textit{Motorcycle} left-occluded error from $20.84\text{ px}$ down to $4.00\text{ px}$).
+
+\section{Fair 12-Stage Runtime and IBM Quantum Resource Accounting}
+
+To avoid misleading apples-to-oranges comparisons between local GPU kernel times and end-to-end cloud quantum pipelines, Figure~\ref{fig:runtime_ru} and Table~\ref{tab:runtime_12stage} break down all execution stages separately for \textit{Motorcycle} alongside the verified 58-job IBM Resource Unit budget.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_runtime_and_ru_budget.png}
+  \caption{Left: 12-stage runtime decomposition comparing CPU, CUDA, Classical SA, Aer Simulators, and Live \texttt{ibm\_kingston} QPU (log scale, separating billed QPU time, queue wait, transpilation, and cloud roundtrip overhead). Right: verified IBM Open Plan resource consumption across all 58 live jobs (4.638904~RUs billed, 53.61\% reserve preserved).}
+  \label{fig:runtime_ru}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption[Fair 12-Stage End-to-End Runtime and Resource Breakdown]{Fair end-to-end stage timing and resource breakdown on \textit{Motorcycle} ($720\times 486, D=80$). Four-scene live QPU wall-clock range is 170.1--233.1~s (always 70.0~s billed QPU and 1.043--1.044~RUs/scene).}
+\label{tab:runtime_12stage}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}L{4.0cm}rrrrrr@{}}
+\toprule
+\textbf{Pipeline Stage} & \textbf{CPU SGBM} & \textbf{CUDA SGM} & \textbf{Classical SA} & \textbf{Ideal QAOA} & \textbf{Noisy QAOA} & \textbf{Real IBM QPU} \\
+\midrule
+1. CPU Prep + SLIC Superpixels & 0.3~ms & 0.0~ms & 2,331~ms & 2,345~ms & 2,622~ms & 3,493~ms \\
+2. CUDA Matching Cost (GPU / Wall) & --- & 20.5~ms GPU & 21.1 / 72.5~ms & 21.1 / 72.5~ms & 21.1 / 72.5~ms & 21.1 / 72.5~ms \\
+3. LRC + Region Agg (GPU + CPU) & --- & (in SGM) & 225~ms & 225~ms & 225~ms & 225~ms \\
+4. QUBO + Analytical Angles & --- & --- & $\sim 150$~ms & 4,224~ms & 4,266~ms & 3,812~ms \\
+5. Qiskit ISA Transpilation (138 circ) & --- & --- & 0~ms & $\sim 600$~ms & $\sim 1{,}500$~ms & \textbf{4,333~ms} \\
+6. IBM Cloud Queue Wait (12 jobs) & --- & --- & 0~ms & 0~ms & 0~ms & \textbf{15,807~ms} \\
+7. Core Solver / Billed QPU Time & 22.4~ms (C++) & 34.9~ms GPU & 11,045~ms (SA) & 3,554~ms (Aer) & 31,705~ms (Aer) & \textbf{70,000~ms} (billed) \\
+8. Cloud API / PCIe / Decoding & 0~ms & 22.3~ms PCIe & $\sim 10$~ms & $\sim 20$~ms & $\sim 20$~ms & $\sim 111{,}000$~ms (API/gap) \\
+9. Refinement (Planes + $\pm 4$ CUDA) & 478.7~ms (Py) & 0.14~ms GPU & 114~ms & 148~ms & 149~ms & 115~ms (0.4~ms GPU) \\
+\midrule
+\textbf{Total Disparity Wall Time} & \textbf{0.501~s} & \textbf{0.078~s med} & \textbf{13.98~s} & \textbf{13.05~s} & \textbf{41.24~s} & \textbf{219.66~s} \\
+\textbf{Peak VRAM / IBM RUs} & 0~MB / 0 & 340~MB / 0 & 226~MB / 0 & 226~MB / 0 & 226~MB / 0 & 226~MB / \textbf{1.043~RU} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:runtime_12stage} quantifies the current latency gap candidly: even excluding cloud queueing and API polling ($15.8\text{ s} + 111\text{ s}$), the 70.0~s of billed superconducting QPU execution is $\sim 900\times$ slower than median local CUDA 8-direction SGM ($0.078\text{ s}$) and $\sim 6.3\times$ slower than local Python Simulated Annealing ($11.0\text{ s}$), placing total end-to-end cloud QPU wall time ($170\text{--}233\text{ s}$) roughly $2{,}200\times\text{--}3{,}000\times$ behind local CUDA.

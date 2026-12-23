@@ -17,7 +17,7 @@ qiskit-ibm.json
 *secret*
 *token*
 
-# Build artifacts & raw datasets (reproducible via scripts)
+# Build artifacts & raw datasets (reproducible via scripts; never redistribute raw datasets)
 cuda/build/*.obj
 cuda/build/*.exp
 cuda/build/*.lib
@@ -27,6 +27,22 @@ outputs/temp/
 outputs/**/*.npy
 outputs/**/*.ply
 outputs/**/*.html
+
+# LaTeX & presentation intermediate build artifacts (keep final research_report.pdf & final_presentation.pptx)
+final_submission/report/*.aux
+final_submission/report/*.bbl
+final_submission/report/*.blg
+final_submission/report/*.fdb_latexmk
+final_submission/report/*.fls
+final_submission/report/*.lof
+final_submission/report/*.log
+final_submission/report/*.lot
+final_submission/report/*.out
+final_submission/report/*.synctex.gz
+final_submission/report/*.toc
+final_submission/report/chapters/*.aux
+final_submission/report/main.pdf
+final_submission/presentation/_eq_assets/
 
 # OS & editor
 .DS_Store

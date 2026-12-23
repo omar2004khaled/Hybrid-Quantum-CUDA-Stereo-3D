@@ -1,0 +1,164 @@
+\chapter{Quantum Optimization Formulation}
+\label{ch:quantum_formulation}
+
+\section{Region-Level Markov Random Field Energy Functional}
+
+On either the coarse ($N_R = 221$) or fine ($N_R = 1{,}073$) edge-aligned SLIC superpixel graph $\mathcal{G} = (\mathcal{V}, \mathcal{E}_4)$, we assign each superpixel $r \in \{0, \dots, N_R - 1\}$ a discrete disparity $D_r \in \{0, \dots, D_{\max}-1\}$ by minimizing the LRC-weighted Markov Random Field energy:
+\begin{equation}
+  E_{\text{MRF}}(D) = \sum_{r=0}^{N_R - 1} u_r \, \bar{C}_r(D_r)
+  \;+\; \lambda_{\text{reg}} \sum_{(r,s) \in \mathcal{E}_4} w_{rs}\, \rho_{\text{H}}(D_r - D_s).
+  \label{eq:reg_mrf}
+\end{equation}
+
+\subsection{Data Term and Occlusion Confidence}
+For every superpixel $r$, the mean matching cost profile $\bar{C}_r(d)$ aggregates the CUDA AD-Census cost volume $C_L(y,x,d)$ weighted by pixel-level Left-Right Consistency validity ($1.0$ for consistent pixels, $0.15$ for inconsistent pixels), with out-of-bounds hypotheses ($x < d$) neutralized to the pixel's minimum in-bounds cost. The region reliability scalar
+\begin{equation}
+  u_r = \operatorname{clip}\!\left(0.15 + 0.85 \cdot \frac{1}{|r|}\sum_{p \in r} m_{\text{LRC}}(p),\; 0.15,\; 1.0\right)
+  \label{eq:conf_weight}
+\end{equation}
+attenuates noisy unary evidence inside half-occluded strips while preserving strong data fidelity on well-textured foreground and background surfaces.
+
+\subsection{Edge-Aware Smoothness and Truncated Huber Penalty}
+Pairwise couplings follow the 4-connected superpixel grid adjacency $\mathcal{E}_4$ with color-modulated weights computed from superpixel mean RGB vectors $\bar{\mathbf{I}}_r$:
+\begin{equation}
+  w_{rs} = \exp\!\left(-\frac{\|\bar{\mathbf{I}}_r - \bar{\mathbf{I}}_s\|_2}{\sigma_c}\right), \qquad \sigma_c = 25.0, \qquad \lambda_{\text{reg}} = 0.065.
+\end{equation}
+To encourage smooth disparity gradients on slanted planes while preserving crisp foreground-background discontinuities, v2 replaces the v1 truncated linear penalty with a \textbf{Truncated Huber penalty} ($\delta = 2.0$, $\tau_s = 10.0$):
+\begin{equation}
+  \rho_{\text{H}}(\Delta) = \min\!\left(
+    \begin{cases}
+      \dfrac{\Delta^2}{2\delta}, & |\Delta| \le \delta, \\[8pt]
+      |\Delta| - \dfrac{\delta}{2}, & |\Delta| > \delta,
+    \end{cases}
+    \;\tau_s
+  \right).
+  \label{eq:huber}
+\end{equation}
+Because $\rho_{\text{H}}(\Delta)$ is capped at $\tau_s = 10.0$, large object-to-background depth jumps incur a bounded cost rather than over-smoothing object silhouettes.
+
+\section{Binary Fusion-Move Encoding vs. One-Hot Encoding}
+
+A naive quantum encoding of $D=80$ disparity labels via one-hot bitstrings requires $N_R \times D$ qubits plus dense quadratic penalty cliques $\alpha(\sum_k x_{r,k} - 1)^2$ enforcing exactly-one-label feasibility~\cite{CruzSantos2018}. Even restricted to $K=3$ candidate labels on a tiny $2\times 2$ patch, one-hot encoding demands 12 qubits, 48 $ZZ$ edges, and 86 two-qubit ISA gates on \texttt{ibm\_kingston}, suffering \textbf{82.7\% infeasible constraint-violating shots} (only 17.3\% feasible) under Heron noise.
+
+Following Lempitsky et al.~\cite{Lempitsky2010}, we instead formulate each optimization round as a \textbf{Binary Fusion Move} between two full-image candidate disparity maps $d^{(0)}$ and $d^{(1)}$. Each region $r$ requires exactly \textbf{one binary variable} $x_r \in \{0,1\}$:
+\begin{equation}
+  D_r(x_r) = (1 - x_r)\, d_r^{(0)} + x_r\, d_r^{(1)}.
+  \label{eq:fusion_var}
+\end{equation}
+Every one of the $2^n$ computational basis bitstrings decodes to a \textbf{100\% valid disparity assignment} with zero penalty hyperparameters. Table~\ref{tab:encoding_compare} summarizes the verified head-to-head comparison on a real $2\times 2$ stereo patch.
+
+\begin{table}[htbp]
+\centering
+\caption[One-Hot vs. Binary Fusion-Move Encoding Comparison]{Verified comparison of One-Hot ($K=3$) vs. Binary Fusion-Move encodings on a real $2\times 2$ \textit{Motorcycle} stereo patch transpiled to \texttt{FakeKingston} (Heron~R2 ISA + noise).}
+\label{tab:encoding_compare}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Encoding Formulation} & \textbf{Qubits} & \textbf{Ising $ZZ$ Edges} & \textbf{ISA 2Q Gates} & \textbf{Penalty Terms} & \textbf{Feasible Shots (Heron Noise)} \\
+\midrule
+One-Hot ($K=3$ labels/region) & 12 & 48 & 86 & Quadratic ($\alpha>0$) & 17.3\% (82.7\% invalid) \\
+\textbf{Binary Fusion-Move (Ours)} & \textbf{4} & \textbf{4} & \textbf{8} & \textbf{0 (Unconstrained)} & \textbf{100.0\% (0\% invalid)} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Exact Tile QUBO Derivation and Exterior Boundary Fields}
+
+To fit comfortably inside the high-fidelity coherence budget of 156-qubit \texttt{ibm\_kingston}, the superpixel grid is partitioned into overlapping $5\times 5$ (25-qubit) tiles $T \subset \mathcal{V}$ with stride $4$ (creating a 1-region shared boundary seam on all four sides, Figure~\ref{fig:qubo_hierarchy}). Keeping all exterior regions $v \notin T$ fixed at their current disparity $D_v$, the exact MRF energy restricted to tile $T$ as a function of $\mathbf{x} \in \{0,1\}^{|T|}$ decomposes into linear, pairwise, and boundary-field contributions:
+\begin{equation}
+  E_T(\mathbf{x}) = c_0 + \sum_{i \in T} q_i x_i + \sum_{(i,j) \in \mathcal{E}_T} Q_{ij} x_i x_j.
+  \label{eq:tile_qubo}
+\end{equation}
+Define the four pairwise interaction energies on every interior edge $(i,j) \in \mathcal{E}_T$ as $E_{ab} = \lambda_{\text{reg}} w_{ij} \rho_{\text{H}}(d_i^{(a)} - d_j^{(b)})$ for $a,b \in \{0,1\}$. Expanding $E_{ij}(x_i, x_j)$ identically yields:
+\begin{align}
+  E_{ij}(x_i, x_j) &= E_{00} + (E_{10} - E_{00}) x_i + (E_{01} - E_{00}) x_j + Q_{ij}\, x_i x_j, \label{eq:pair_expand} \\
+  Q_{ij} &= E_{11} - E_{10} - E_{01} + E_{00}. \label{eq:qij}
+\end{align}
+Each exterior neighbor $v \notin T$ adjacent to a tile border node $i \in T$ injects an exact boundary magnetic field into the linear coefficient $q_i$:
+\begin{equation}
+\begin{split}
+  q_i &= u_i\!\left[\bar{C}_i(d_i^{(1)}) - \bar{C}_i(d_i^{(0)})\right]
+  + \sum_{j \in \mathcal{N}_T(i)} \big(E_{10}^{(ij)} - E_{00}^{(ij)}\big) \\
+  &\quad + \lambda_{\text{reg}} \sum_{v \in \mathcal{N}_{\text{ext}}(i)} w_{iv}\!\left[\rho_{\text{H}}(d_i^{(1)} - D_v) - \rho_{\text{H}}(d_i^{(0)} - D_v)\right].
+\end{split}
+\label{eq:qi_boundary}
+\end{equation}
+Crucially, because $d^{(0)}$ and $d^{(1)}$ vary spatially across superpixels, real stereo tiles contain a high fraction of \textbf{non-submodular edges} ($Q_{ij} < 0$; for instance, 7/9 edges on our $3\times 3$ test patch, 9/13 on our $3\times 4$ patch, and 30 edges on the 25-qubit \textit{Motorcycle} fine probe tile), rendering the tile QUBO genuinely NP-hard and unsolvable by standard submodular graph cuts.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_qubo_and_hierarchy.png}
+  \caption{Spatial decomposition and mathematical mapping of the Binary Fusion-Move formulation. Left: 4-color parity partitioning of overlapping $5\times 5$ (25-qubit) tiles with shared boundary seams (12 coarse tiles + 63$\times$2 fine tiles = 138 circuits in 12 \texttt{SamplerV2} jobs). Right: exact progression from candidate maps to QUBO, Ising Hamiltonian, analytical $p=1$ QAOA angles, and \texttt{ibm\_kingston} sampling.}
+  \label{fig:qubo_hierarchy}
+\end{figure}
+
+\section{Exact Ising Conversion and Analytical \texorpdfstring{$p=1$}{p=1} QAOA Circuit}
+
+Substituting $x_i = (1 - Z_i)/2$ into Eq.~\eqref{eq:tile_qubo} maps the tile QUBO identically to an $n$-qubit Ising cost Hamiltonian $H_C = E_0 I + \sum_i h_i Z_i + \sum_{(i,j)} J_{ij} Z_i Z_j$ with exact coefficients:
+\begin{equation}
+  E_0 = c_0 + \frac{1}{2}\sum_i q_i + \frac{1}{4}\sum_{(i,j)} Q_{ij}, \qquad
+  h_i = -\frac{1}{2} q_i - \frac{1}{4}\sum_{j \in \mathcal{N}_T(i)} Q_{ij}, \qquad
+  J_{ij} = \frac{1}{4} Q_{ij}.
+  \label{eq:ising_coeffs}
+\end{equation}
+To normalize phase angles across varying image contrast levels, $H_C$ is divided by $s_H = \max(\max_i |h_i|,\; \max_{(i,j)} |J_{ij}|,\; 10^{-6})$ before building the $p=1$ QAOA ansatz:
+\begin{equation}
+  |\gamma, \beta\rangle = \left(\prod_{i=0}^{n-1} R_X(2\beta)_i\right)
+  \left(\prod_{(i,j) \in \mathcal{E}_T} R_{ZZ}(2\gamma \tilde{J}_{ij})_{ij}\right)
+  \left(\prod_{i=0}^{n-1} R_Z(2\gamma \tilde{h}_i)_i\right) H^{\otimes n} |0\rangle^{\otimes n}.
+  \label{eq:qaoa_circuit}
+\end{equation}
+Pairs whose coupling satisfies $|J_{ij}| < 10^{-9}$ (for example, regions where $d_i^{(0)} = d_i^{(1)}$ has already converged in Round~2) are pruned from the circuit, dynamically shrinking ISA gate depth.
+
+Rather than running hundreds of noisy hardware feedback iterations, we compute optimal angles $(\gamma^*, \beta^*)$ classically in milliseconds using the closed-form analytical expectation value $\langle \gamma, \beta | H_C | \gamma, \beta \rangle$ of Ozaeta et al.~\cite{Ozaeta2022}, evaluated on an initial 2D coarse grid followed by Nelder--Mead refinement. Table~\ref{tab:qubo_math_audit} confirms exact numerical consistency across all mathematical transformations on real fine-scale \textit{Motorcycle} patches.
+
+\begin{table}[htbp]
+\centering
+\caption[QUBO, Ising, and Analytical $p=1$ QAOA Mathematical Verification]{Independent mathematical verification of QUBO, Ising, and analytical $p=1$ QAOA equivalence on real fine-scale \textit{Motorcycle} patches (all $2^n$ basis states enumerated exhaustively).}
+\label{tab:qubo_math_audit}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Real Patch} & \textbf{Qubits} & \textbf{Non-Submod. Edges} & $\max|\Delta E_{\text{QUBO}}-\Delta E_{\text{MRF}}|$ & $\max|E_{\text{QUBO}}-E_{\text{Ising}}|$ & $|E_{p=1}^{\text{analytic}}-E_{p=1}^{\text{SV}}|$ & \textbf{Exact Ground State} \\
+\midrule
+$3\times 3$ fine & 9  & 7 / 9   & $2.19\times 10^{-5}$ (fp32) & $2.67\times 10^{-15}$ & $4.44\times 10^{-15}$ & 3.183066 (hit by SA/Ideal/Noisy) \\
+$3\times 4$ fine & 12 & 9 / 13  & $2.19\times 10^{-5}$ (fp32) & $2.67\times 10^{-15}$ & $1.07\times 10^{-14}$ & 3.815325 (hit by SA/Ideal/Noisy) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Hardware Constraints, Tile-Scaling Study, and Overlap Semantics}
+
+Superconducting Heron~R2 processors employ a sparse heavy-hex coupling map (degree 2--3), whereas our 2D stereo tile graphs are degree-4 planar grids. Consequently, Qiskit transpilation (\texttt{optimization\_level=3}) inserts SWAP networks whose two-qubit CZ depth grows rapidly with tile size and QAOA depth $p$. Prior to committing any live IBM Quantum quota, we executed a systematic tile-scaling study from 25 to 56 qubits (and $p=1$ vs. $p=2$) using \texttt{FakeKingston} ISA transpilation and calibrated Heron noise (Figure~\ref{fig:qaoa_heron} and Table~\ref{tab:tile_scaling}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_qaoa_circuit_and_heron.png}
+  \caption{(a) Sample $p=1$ QAOA circuit ($3\times 3$ stereo tile) before Heron ISA transpilation showing $H$, $R_Z$, $R_{ZZ}$, and $R_X$ layers. (b) Empirical Heron~R2 tile-scaling frontier on \texttt{FakeKingston}: 25q and 36q ($p=1$) retain 88\%--100\% of energy gain under Heron noise, whereas 49q--56q degrade sharply (52.9\% $\to$ 21.0\%) and heuristic $p=2$ at 36q fails completely ($-192\%$ retention at 2Q depth 80.0).}
+  \label{fig:qaoa_heron}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption[Heron R2 Tile-Size and QAOA-Depth Scaling Benchmark]{Heron~R2 tile-size and QAOA-depth scaling benchmark (\texttt{FakeKingston} ISA + Heron noise) on \textit{Motorcycle} fine-scale tiles.}
+\label{tab:tile_scaling}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Tile Config} & \textbf{Qubits} & \textbf{Tiles/Rnd} & \textbf{ISA Depth} & \textbf{ISA 2Q Depth} & \textbf{Mean CZ} & \textbf{Ideal Retention} & \textbf{Noisy Retention} \\
+\midrule
+\textbf{$5\times 5$ ($p=1$, Selected)} & \textbf{25} & 48--63 & \textbf{100.0} & \textbf{32.7} & \textbf{150.0} & 82.8\% & \textbf{88.2\%} \\
+$6\times 6$ ($p=1$) & 36 & 30 & 127.0 & 44.0 & 230.0 & 100.0\% & 100.0\% \\
+$6\times 6$ ($p=2$, ramp) & 36 & 30 & 228.3 & 80.0 & 460.0 & $-85.0\%$ & $-192.0\%$ (fails) \\
+$7\times 7$ ($p=1$) & 49 & 20 & 150.0 & 52.7 & 335.3 & 76.0\% & 52.9\% \\
+$7\times 8$ ($p=1$) & 56 & 20 & 123.3 & 43.0 & 394.7 & 67.7\% & 21.0\% (decoherence) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Design Choice ($5\times 5$, 25q, $p=1$):} Although 36-qubit ($p=1$) tiles performed strongly in simulation, 25-qubit ($5\times 5$) tiles maintain lower physical CZ gate counts (mean 41--58 CZ gates across full live scenes after converged-edge pruning), lower swap overhead on heavy-hex patches, faster classical verification, and 88.2\% noisy retention while still packing all 63 fine tiles into just \textbf{4 batched \texttt{SamplerV2} jobs per round}. Every submitted job additionally enables IBM Runtime \texttt{XY4} dynamical decoupling~\cite{Viola1998} to suppress idling dephasing.
+
+\paragraph{Overlapping Tile Update Semantics (Audit Disclosure):} Within each 4-color sweep, all tiles in a parity batch execute independently and read updated neighbor disparities from previous batches via Eq.~\eqref{eq:qi_boundary}. Code auditing (\texttt{v2\_hierarchical.py}, lines~522--529) documented a subtle implementation detail: because $d^{(0)}$ is fixed at the start of a round, overlapping boundary nodes execute an OR-merge update (\texttt{if best\_x[i] == 1: curr\_disp[r] = cand1[r]}) rather than reverting \texttt{best\_x[i] == 0} nodes back to $d^{(0)}$. While this behavior was applied identically across Classical SA, Ideal QAOA, Noisy QAOA, and Real IBM QPU (preserving complete solver fairness), Chapter~\ref{ch:discussion} quantifies its small ($-0.035\text{ px}$) improvement under strict coordinate descent on \textit{Playtable}.

@@ -1,0 +1,113 @@
+\chapter{Native CUDA Implementation}
+\label{ch:cuda_implementation}
+
+\section{Target GPU Architecture and Compilation}
+
+All GPU workloads execute on a locally installed \textbf{NVIDIA GeForce RTX~3060 Laptop GPU} (Ampere architecture, Compute Capability \texttt{sm\_86}, 6,143.5~MiB total VRAM, 5,130.0~MiB available during testing), paired with an Intel Core i7-12700H host CPU (14 cores / 20 threads, 31.69~GiB RAM). The complete GPU backend is implemented in 1,065 lines of native CUDA C++ (\texttt{cuda/stereo\_kernels.cu}), compiled via \texttt{nvcc 13.5.79} and MSVC~2022 (\texttt{cl.exe 14.44}) into a Windows shared library (\texttt{cuda/build/stereo\_cuda.dll}) invoked cleanly from Python via \texttt{ctypes} (\texttt{src/stereo\_qaoa/pipeline/cuda\_backend.py}).
+
+\section{CUDA Kernel Design and Parallel Decomposition}
+
+Table~\ref{tab:cuda_kernels} catalogs all nine custom \texttt{\_\_global\_\_} CUDA kernels implemented in \texttt{stereo\_kernels.cu}, their thread-block geometries, and their strict branch assignment.
+
+\begin{table}[htbp]
+\centering
+\caption[Catalog of Native CUDA Kernels]{Complete catalog of native CUDA kernels in \texttt{cuda/stereo\_kernels.cu} (\texttt{sm\_86}) and their usage across classical and hybrid quantum branches.}
+\label{tab:cuda_kernels}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}L{4.3cm} L{2.8cm} C{1.5cm} C{1.5cm} L{4.2cm}@{}}
+\toprule
+\textbf{CUDA Kernel(s)} & \textbf{Launch Grid / Block} & \textbf{CUDA SGM} & \textbf{Hybrid QPU} & \textbf{Core Operation} \\
+\midrule
+\texttt{k\_bgr\_to\_gray}, \texttt{k\_sobel\_x} & 2D, $16\times 16$ & Yes & Yes & Luminance conversion \& horizontal Sobel gradient \\
+\texttt{k\_census\_9x7} & 2D, $16\times 16$ & Yes & Yes & 62-bit $9\times 7$ Census bitmask in \texttt{uint64\_t} \\
+\texttt{k\_ad\_census\_cost} & 2D, $16\times 16$ & Yes & Yes & AD + \texttt{\_\_popcll} Census + Grad via \texttt{\_\_expf} \\
+\texttt{k\_bilateral\_agg\_horiz}, \texttt{\_vert} & 3D $(D,W,H)$, \texttt{next\_pow2}$(D)$ & Yes & Yes & Separable edge-aware bilateral aggregation ($r=3$) \\
+\texttt{k\_sgm\_direction} (8 paths) & 1D scanlines, 128 threads + smem & \textbf{Yes} & \textbf{No} & 8-dir SGM DP with shared-memory min reduction \\
+\texttt{k\_wta\_subpixel}, \texttt{k\_lrc\_mask}, \texttt{k\_fill\_occlusions\_bg} & 2D, $16\times 16$ & Yes & \textbf{No} & Quadratic subpixel WTA, LRC ($1.5\text{ px}$), bg fill \\
+\texttt{k\_aggregate\_region\_costs}, \texttt{k\_normalize\_region\_costs} & 2D/1D, \texttt{atomicAdd} & No & Yes & Per-superpixel $N_R \times D$ cost profile accumulation \\
+\texttt{k\_guided\_narrow\_band\_wta}, \texttt{k\_joint\_bilateral\_disp} & 2D, $16\times 16$ & Joint bilat. only & Yes & $\pm 4\text{ px}$ prior-guided subpixel refine + $7\times 7$ polish \\
+\texttt{k\_backproject\_3d} & 2D, $16\times 16$ & Yes & Yes & Calibrated metric $(X,Y,Z)$ 3D back-projection \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{AD-Census + Gradient Matching Cost and Separable Aggregation}
+Following Mei et al.~\cite{Mei2011}, each thread in \texttt{k\_census\_9x7} builds a 62-bit Census descriptor packed into a single 64-bit register (\texttt{uint64\_t}) over a $9\times 7$ neighborhood using unrolled loops. In \texttt{k\_ad\_census\_cost}, every pixel evaluates all $D=80$ disparity hypotheses in coalesced writes to layout \texttt{cost[(y*W + x)*D + d]}, computing Census Hamming distance in a single hardware instruction (\texttt{\_\_popcll(c\_ref \^{} c\_tgt)}) and combining RGB AD ($\lambda_{\text{AD}}=15.0$), Census ($\lambda_{\text{Census}}=20.0$), and Sobel$_x$ ($\lambda_{\text{grad}}=12.0$) via fast device exponentials (\texttt{\_\_expf}). Separable horizontal and vertical bilateral passes (\texttt{agg\_radius}=3, $\sigma_s=3.5$, $\sigma_c=18.0$) parallelize directly across disparity channels so threads in a warp read contiguous $D$-slices.
+
+\subsection{8-Direction Semi-Global Matching (Classical CUDA Baseline Only)}
+For the classical CUDA baseline (\nolinkurl{cuda_run_sgm_stereo}), \nolinkurl{k_sgm_direction} launches one CUDA block per image scanline along all 8 cardinal and diagonal directions: $(\pm 1,0)$, $(0,\pm 1)$, $(\pm 1,\pm 1)$, and $(\pm 1,\mp 1)$. Each block uses $T = \text{next\_pow2}(D) = 128$ threads with $2T\cdot 4\text{ B} = 1\text{ KiB}$ of on-chip shared memory to hold the previous path cost vector $L_r(p-r, d)$ and perform a fast parallel tree reduction for $\min_k L_r(p-r, k)$ at every step, modulating $P_2 = 0.45$ inversely by local luminance gradient ($P_1 = 0.08$, \texttt{edge\_scale}$=0.06$). Both left and right SGM volumes are solved on GPU to execute GPU-native Left-Right Consistency filtering (\texttt{lrc\_thresh}$=1.5\text{ px}$), background occlusion filling, and edge-preserving joint bilateral filtering without returning intermediate cost volumes to host RAM.
+
+\section{Memory Management, Synchronization, and CPU/GPU Split}
+
+At working resolution $720\times 497$ with $D=80$, a single float32 cost volume consumes $720 \times 497 \times 80 \times 4\text{ B} \approx 109.2\text{ MiB}$. Both major GPU entry points remain well below 6\% of the RTX~3060's 6,144~MiB VRAM:
+\begin{itemize}
+  \item \textbf{Dual-View Cost Volume (\texttt{cuda\_compute\_cost\_volume}, Hybrid Branch):} Allocates two ping-pong cost buffers (\texttt{d\_vol\_a}, \texttt{d\_vol\_b}) plus feature buffers totaling \textbf{226.3--231.4~MiB} VRAM, returning $C_L$ and $C_R$ to host memory over PCIe ($\approx 53\text{ ms}$ D2H transfer for two $\sim 110\text{ MiB}$ tensors).
+  \item \textbf{End-to-End Classical CUDA SGM (\texttt{cuda\_run\_sgm\_stereo}):} Allocates three cost buffers (\texttt{d\_vol\_a}, \texttt{d\_vol\_b}, \texttt{d\_sgm}) plus disparity/confidence buffers totaling \textbf{340.1--347.8~MiB} VRAM, transferring only compact 2D maps ($\sim 1.4\text{ MiB}$) back to the host.
+\end{itemize}
+Every GPU stage timer uses explicit \texttt{cudaEventRecord} and \texttt{cudaEventSynchronize} barriers around device kernels, preventing misleading asynchronous launch-overhead timings. Additionally, host wall-clock timing (\texttt{time.perf\_counter}) is measured separately to include all \texttt{cudaMalloc}, \texttt{cudaMemcpy} PCIe transfers, and \texttt{cudaFree} overhead.
+
+\section{Numerical Correctness and Live Hardware Verification}
+
+To verify exact algorithmic fidelity, we compared \texttt{cuda\_compute\_cost\_volume} against an independent pure-CPU NumPy reference (\texttt{compute\_cost\_volume\_cpu\_reference}) executing the exact same $9\times 7$ Census, RGB AD, Sobel$_x$, and separable bilateral equations across all $\sim 28\text{ million}$ entries per scene. Table~\ref{tab:cuda_parity} confirms mean absolute differences of $3.5\times 10^{-8}$ to $1.1\times 10^{-7}$ across all four scenes (99th percentile $1.79\times 10^{-7}$), with occasional single-element ULP differences from GPU \texttt{\_\_expf} fast-math approximations.
+
+\begin{table}[htbp]
+\centering
+\caption{Numerical parity verification between pure CPU reference and Native CUDA AD-Census cost volume across all four Middlebury~2014 scenes ($D=80$).}
+\label{tab:cuda_parity}
+\footnotesize
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+\textbf{Scene} & \textbf{Working Res.} & \textbf{Mean Abs Diff} & \textbf{99th \% Diff} & \textbf{Max Abs Diff} & \textbf{Parity Status} \\
+\midrule
+Motorcycle & $720\times 486$ & $1.07\times 10^{-7}$ & $1.79\times 10^{-7}$ & $4.92\times 10^{-3}$ & Verified ($<10^{-5}$ mean) \\
+Piano      & $720\times 490$ & $3.53\times 10^{-8}$ & $1.79\times 10^{-7}$ & $4.47\times 10^{-7}$ & Verified (bit-tight) \\
+Adirondack & $720\times 497$ & $3.93\times 10^{-8}$ & $1.79\times 10^{-7}$ & $4.77\times 10^{-7}$ & Verified (bit-tight) \\
+Playtable  & $720\times 488$ & $6.45\times 10^{-8}$ & $1.79\times 10^{-7}$ & $4.57\times 10^{-3}$ & Verified ($<10^{-5}$ mean) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Live NVML Hardware Proof:} Because single $\sim 56\text{ ms}$ CUDA SGM bursts are shorter than NVML's $\sim 1\text{ s}$ telemetry sampling window, we audited a sustained 20-repetition \nolinkurl{cuda_run_sgm_stereo} burst on \textit{Motorcycle} sampled at $10\text{ ms}$ intervals (150 NVML samples), directly recording \textbf{82.7\% mean} and \textbf{87.0\% peak GPU SM utilization} with \textbf{608.7~MiB} peak active VRAM (9.9\% of device capacity).
+
+\section{Benchmarking Methodology and Honest Speedup Results}
+
+Every CUDA and CPU benchmark employed \textbf{2 warm-up runs} followed by \textbf{10 synchronized repetitions} (3 repetitions for the slow pure-CPU AD-Census reference). Figure~\ref{fig:cuda_perf} and Table~\ref{tab:cuda_speedup} report both identical-algorithm speedups and end-to-end classical system speedups.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_cuda_performance.png}
+  \caption{Synchronized multi-repetition CUDA vs. CPU performance benchmarks on RTX~3060 (\texttt{sm\_86}). (a) Identical-algorithm AD-Census cost volume achieves 86.0$\times$--99.0$\times$ end-to-end wall speedup (including PCIe/allocation) and 330$\times$--376$\times$ GPU kernel-only speedup. (b) End-to-end CUDA 8-Dir SGM runs in 77.4--77.9~ms median wall time vs. 493--520~ms for CPU \texttt{StereoSGBM} (6.27$\times$--6.74$\times$ median speedup; 4.66$\times$--4.98$\times$ mean), transparently separating CPU C++ SGBM core ($\sim 21\text{ ms}$) from Python occlusion fill ($\sim 480\text{ ms}$).}
+  \label{fig:cuda_perf}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption[Synchronized CUDA vs. CPU Timing and Speedup Benchmarks]{Synchronized multi-repetition CUDA vs. CPU timing and speedup benchmarks across all four scenes (mean $\pm$ std; median noted for SGM due to one laptop clock-boost outlier).}
+\label{tab:cuda_speedup}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\multirow{2}{*}{\textbf{Scene}} & \multicolumn{3}{c}{\textbf{Identical AD-Census Cost Volume}} & \multicolumn{3}{c}{\textbf{End-to-End Classical Stereo}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+ & \textbf{CPU Ref (ms)} & \textbf{CUDA Wall / Kern (ms)} & \textbf{Wall / Kern Speedup} & \textbf{CPU SGBM (ms)} & \textbf{CUDA Mean / Med (ms)} & \textbf{Mean / Med Speedup} \\
+\midrule
+Motorcycle & $3847.4 \pm 28.4$  & $43.46 / 11.16$ & \textbf{88.5$\times$} / \textbf{344.8$\times$} & $501.4 \pm 12.1$ & $106.1 / 77.9$ & \textbf{4.73$\times$} / \textbf{6.45$\times$} \\
+Piano      & $3709.8 \pm 94.7$  & $42.91 / 11.18$ & \textbf{86.5$\times$} / \textbf{331.8$\times$} & $505.1 \pm 21.2$ & $108.4 / 77.4$ & \textbf{4.66$\times$} / \textbf{6.48$\times$} \\
+Adirondack & $3770.9 \pm 49.8$  & $43.85 / 11.43$ & \textbf{86.0$\times$} / \textbf{330.0$\times$} & $519.9 \pm 15.8$ & $104.4 / 77.9$ & \textbf{4.98$\times$} / \textbf{6.74$\times$} \\
+Playtable  & $4189.4 \pm 358.7$ & $42.34 / 11.15$ & \textbf{99.0$\times$} / \textbf{375.9$\times$} & $492.6 \pm 16.9$ & $104.2 / 77.8$ & \textbf{4.73$\times$} / \textbf{6.27$\times$} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{findingbox}[Benchmark Fairness Corrections Identified by Independent Audit]
+Two important performance subtleties are reported transparently:
+\begin{enumerate}
+  \item \textbf{Wall vs. Kernel-Only Accounting:} Early single-run prototypes compared a cold CPU run ($\sim 5.5\text{ s}$) against GPU kernel time alone ($11.2\text{ ms}$), omitting $\sim 32\text{ ms}$ of PCIe transfer and allocation. Under fair 10-rep synchronized testing, the authoritative identical-algorithm speedup is \textbf{86.0$\times$--99.0$\times$ end-to-end wall} and \textbf{330.0$\times$--375.9$\times$ kernel-only}.
+  \item \textbf{CPU \texttt{StereoSGBM} Decomposition:} Roughly 95\% of CPU \texttt{StereoSGBM}'s $501\text{ ms}$ runtime comes from the pure-Python background occlusion-fill loop ($471\text{--}499\text{ ms}$), while OpenCV's compiled C++ 3-way SGBM core runs in $\sim 21\text{ ms}$. Conversely, CUDA executes the substantially richer AD-Census + bilateral + dual-view 8-direction SGM + GPU occlusion fill + joint bilateral pipeline in \textbf{77.4--77.9~ms median wall} ($55.6\text{--}56.7\text{ ms}$ kernels + $21.0\text{--}22.3\text{ ms}$ PCIe), cutting disparity error by 23\%--43\%.
+  \item \textbf{Hybrid Branch Attribution:} Inside the hybrid quantum branch, pure GPU kernel time totals only $\sim 22.3\text{ ms}$ ($20.5\text{--}21.2\text{ ms}$ dual cost volumes + $0.7\text{ ms}$ region aggregation + $0.4\text{ ms}$ narrow-band refine + $0.05\text{ ms}$ 3D back-projection), alongside $\sim 85\text{ ms}$ of PCIe transfers and $\sim 210\text{ ms}$ of NumPy LRC weighting/loop logic.
+\end{enumerate}
+\end{findingbox}

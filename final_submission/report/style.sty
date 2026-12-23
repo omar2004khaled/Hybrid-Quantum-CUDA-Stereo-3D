@@ -1,0 +1,191 @@
+% Custom Academic Research Report Style
+% Hybrid Quantum-CUDA Stereo 3D Reconstruction
+% Alexandria University - Faculty of Engineering - Computer and Systems Engineering
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{style}[2026/12/23 Academic Research Report Style]
+
+% Encoding and Typography
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage{lmodern}
+\RequirePackage{microtype}
+\RequirePackage[english]{babel}
+
+% Page Geometry and Line Spacing
+\RequirePackage[
+  a4paper,
+  top=1.0in,
+  bottom=1.0in,
+  left=1.05in,
+  right=1.0in,
+  headheight=22pt
+]{geometry}
+\RequirePackage{setspace}
+\setstretch{1.15}
+\emergencystretch=1.5em
+
+% Mathematics
+\RequirePackage{amsmath,amssymb,amsthm,mathtools}
+
+% Tables and Lists
+\RequirePackage{booktabs}
+\RequirePackage{tabularx}
+\RequirePackage{multirow}
+\RequirePackage{array}
+\RequirePackage{longtable}
+\RequirePackage{enumitem}
+\setlist[itemize]{topsep=4pt,itemsep=2pt,parsep=0pt}
+\setlist[enumerate]{topsep=4pt,itemsep=2pt,parsep=0pt}
+
+% Figures, Floats, and Algorithms
+\RequirePackage{graphicx}
+\RequirePackage{caption}
+\RequirePackage{subcaption}
+\RequirePackage{float}
+\RequirePackage[section]{placeins}
+\RequirePackage{algorithm}
+\RequirePackage{algpseudocode}
+
+% Restrained Academic Color Palette
+\RequirePackage[table]{xcolor}
+\definecolor{AcademicNavy}{HTML}{162B4D}
+\definecolor{AcademicTeal}{HTML}{1B6B63}
+\definecolor{AcademicSlate}{HTML}{334155}
+\definecolor{RuleGray}{HTML}{CBD5E1}
+\definecolor{BoxBg}{HTML}{F8FAFC}
+\definecolor{WarnBg}{HTML}{FFFBEB}
+\definecolor{WarnBorder}{HTML}{D97706}
+
+% Captions
+\captionsetup{
+  font=small,
+  labelfont={bf,color=AcademicNavy},
+  textfont={color=AcademicSlate},
+  skip=6pt,
+  margin=8pt
+}
+
+% Chapter and Section Headings (clean, restrained, no oversized banners)
+\RequirePackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{AcademicNavy}}
+  {\large\MakeUppercase{\chaptertitlename}\ \thechapter}
+  {4pt}
+  {\LARGE}
+  [\vspace{4pt}{\color{RuleGray}\titlerule[0.8pt]}]
+\titlespacing*{\chapter}{0pt}{-12pt}{18pt}
+
+\titleformat{\section}
+  {\normalfont\large\bfseries\color{AcademicNavy}}
+  {\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries\color{AcademicSlate}}
+  {\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\itshape\bfseries\color{AcademicSlate}}
+  {\thesubsubsection}{0.5em}{}
+\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+
+% Headers and Footers
+\RequirePackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{AcademicSlate}\nouppercase{\leftmark}}
+\fancyhead[R]{\footnotesize\color{AcademicSlate}Hybrid Quantum--CUDA Stereo 3D Reconstruction}
+\fancyfoot[C]{\footnotesize\color{AcademicSlate}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{RuleGray}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\footnotesize\color{AcademicSlate}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% Code Listings
+\RequirePackage{listings}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{BoxBg},
+  frame=single,
+  rulecolor=\color{RuleGray},
+  breaklines=true,
+  columns=flexible,
+  keepspaces=true,
+  xleftmargin=6pt,
+  xrightmargin=6pt,
+  aboveskip=8pt,
+  belowskip=8pt
+}
+
+% Callout Box for Key Verified Findings (subtle left-rule box)
+\RequirePackage{tcolorbox}
+\newtcolorbox{findingbox}[1][Key Finding]{
+  colback=BoxBg,
+  colframe=AcademicNavy,
+  boxrule=0.5pt,
+  leftrule=3pt,
+  arc=2pt,
+  left=8pt,
+  right=8pt,
+  top=6pt,
+  bottom=6pt,
+  fonttitle=\bfseries\small\color{AcademicNavy},
+  coltitle=AcademicNavy,
+  colbacktitle=BoxBg,
+  title=#1,
+  attach title to upper={\par\vspace{2pt}}
+}
+
+\newtcolorbox{limitationbox}[1][Methodological Scope Note]{
+  colback=WarnBg,
+  colframe=WarnBorder,
+  boxrule=0.5pt,
+  leftrule=3pt,
+  arc=2pt,
+  left=8pt,
+  right=8pt,
+  top=6pt,
+  bottom=6pt,
+  fonttitle=\bfseries\small\color{WarnBorder},
+  coltitle=WarnBorder,
+  colbacktitle=WarnBg,
+  title=#1,
+  attach title to upper={\par\vspace{2pt}}
+}
+
+% Citations and Hyperlinks
+\RequirePackage[numbers,sort&compress]{natbib}
+\RequirePackage[
+  colorlinks=true,
+  linkcolor=AcademicNavy,
+  citecolor=AcademicTeal,
+  urlcolor=AcademicNavy,
+  bookmarksopen=true,
+  bookmarksnumbered=true,
+  pdftitle={Hybrid Quantum-CUDA Stereo 3D Reconstruction},
+  pdfauthor={Omar Khaled Hussein}
+]{hyperref}
+\def\UrlBreaks{\do\/\do\_\do\-\do\.\do\:}
+
+% Useful Math & Table Helpers
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\Nfour}{\mathcal{N}_4}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+% Prevent widows and orphans
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+
+\endinput
