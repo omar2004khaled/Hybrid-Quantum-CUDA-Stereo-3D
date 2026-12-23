@@ -1,0 +1,88 @@
+{
+  "backend": "ibm_kingston",
+  "tile_qubits": 25,
+  "fine_grid": [
+    29,
+    37
+  ],
+  "fine_regions": 1073,
+  "fine_tiles_per_round": 63,
+  "total_batches_per_scene": 12,
+  "isa_estimate_sample6": {
+    "backend": "ibm_kingston",
+    "num_circuits": 6,
+    "logical_qubits_per_circuit": 25,
+    "shots_per_circuit": 1024,
+    "total_shots": 6144,
+    "isa_depth_mean": 108.2,
+    "isa_depth_max": 130,
+    "isa_2q_depth_mean": 37.2,
+    "isa_2q_depth_max": 44,
+    "isa_2q_gates_mean": 173.5,
+    "isa_total_gates_mean": 802.8,
+    "transpile_wall_s": 0.809,
+    "estimated_qpu_seconds_range": [
+      3.1,
+      7.6
+    ]
+  },
+  "e_stay": 7.258553,
+  "sa_best_e": 7.258553,
+  "ideal_best_e": 7.258553,
+  "ideal_mean_e": 8.403242,
+  "noisy_best_e": 7.258553,
+  "noisy_mean_e": 8.661515,
+  "qpu_best_e": 7.258553,
+  "qpu_mean_e": 8.997435,
+  "qpu_job": {
+    "scene_id": "Motorcycle_v2_probe_25q",
+    "round": 1,
+    "color_batch": 0,
+    "backend": "ibm_kingston",
+    "job_id": "dclhace3bgfs73drsdi0",
+    "job_status": "DONE",
+    "submitted_utc": "2026-12-23T00:26:23.460952+00:00",
+    "completed_utc": "2026-12-23T00:26:38.007356+00:00",
+    "num_circuits": 1,
+    "shots": 1024,
+    "qpu_usage_seconds": 3.0,
+    "actual_ru": 0.039574,
+    "qpu_active_window_seconds": 11.56,
+    "queue_wait_seconds": 1.2,
+    "wall_roundtrip_ms": 14546.59,
+    "transpile_ms": 30.45,
+    "isa_depth_mean": 142.0,
+    "isa_2q_depth_mean": 48.0,
+    "isa_2q_gates_mean": 177.0
+  },
+  "usage_before": {
+    "instance_id": "crn:v1:...:e-aea54703ee4b::",
+    "plan_id": "850b21a7-71de-4e53-9441-1abdd202f35d",
+    "usage_consumed_seconds": 31,
+    "usage_consumed_ru": 0.425919,
+    "usage_period": {
+      "start_time": "2026-11-25T00:26:13.752Z",
+      "end_time": "2026-12-23T00:26:13.752Z"
+    },
+    "usage_limit_seconds": 600,
+    "usage_limit_ru": 10,
+    "usage_limit_reached": false,
+    "usage_remaining_seconds": 569,
+    "usage_remaining_ru": 9.574081
+  },
+  "usage_after": {
+    "instance_id": "crn:v1:...:e-aea54703ee4b::",
+    "plan_id": "850b21a7-71de-4e53-9441-1abdd202f35d",
+    "usage_consumed_seconds": 34,
+    "usage_consumed_ru": 0.465493,
+    "usage_period": {
+      "start_time": "2026-11-25T00:26:40.152Z",
+      "end_time": "2026-12-23T00:26:40.152Z"
+    },
+    "usage_limit_seconds": 600,
+    "usage_limit_ru": 10,
+    "usage_limit_reached": false,
+    "usage_remaining_seconds": 566,
+    "usage_remaining_ru": 9.534507
+  }
+}

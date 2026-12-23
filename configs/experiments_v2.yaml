@@ -1,0 +1,46 @@
+# Upgraded v2 Winning Quantum Stereo Configuration: F8_Hier_221to1073_25q_Huber
+# Selected empirically from Phase 3 tile-scaling (25q-56q) and 11-formulation ablation benchmark.
+#
+# Spatial scaling vs v1 baseline:
+#   - v1 baseline: 221 regions (13x17), 24 circuits/scene -> Motorcycle MAE 3.076 px
+#   - v2 winning:  221 coarse (13x17) -> 1,073 fine (29x37) regions (4.86x more spatial variables!),
+#                  100% covered by high-fidelity 5x5 (25-qubit) overlapping tiles in 12 batched
+#                  SamplerV2 jobs (138 circuits/scene) -> Motorcycle Ideal QAOA MAE 1.839 px!
+
+formulation_name: "F8_Hier_221to1073_25q_Huber"
+use_lrc_confidence: true
+use_slanted_planes: true
+penalty_type: "huber_truncated"
+qaoa_reps: 1
+shots_sim_ideal: 512
+shots_sim_noisy: 256
+shots_qpu: 1024
+mps_bond_dim: 12
+guided_half_band: 4
+guided_prior_weight: 0.008
+seed: 42
+
+scales:
+  - name: "coarse"
+    grid_rows: 13
+    grid_cols: 17          # 221 coarse edge-aligned SLIC superpixels
+    tile_rows: 5
+    tile_cols: 5           # 25 qubits per tile (12 overlapping tiles -> 4 color batches)
+    stride_r: 4
+    stride_c: 4
+    rounds: 1              # 1 coarse global sweep (4 SamplerV2 batch jobs)
+    lam_reg: 0.065
+    tau_smooth: 10.0
+    compactness: 14.0
+
+  - name: "fine"
+    grid_rows: 29
+    grid_cols: 37          # 1,073 fine edge-aligned SLIC superpixels (4.86x finer than v1!)
+    tile_rows: 5
+    tile_cols: 5           # 25 qubits per tile (63 overlapping tiles -> STILL only 4 color batches/round!)
+    stride_r: 4
+    stride_c: 4
+    rounds: 2              # 2 fine sweeps: Coarse-vs-Fine Detail Fusion + Confidence Smoothness (8 SamplerV2 jobs)
+    lam_reg: 0.065
+    tau_smooth: 10.0
+    compactness: 14.0

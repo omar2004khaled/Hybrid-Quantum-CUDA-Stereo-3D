@@ -1,5 +1,5 @@
 # Phase 5A — IBM Quantum Hardware Feasibility, Transpilation & Credential Status
-
+ 
 ## 1. Local Credential & Authentication Check
 
 - Checked local Qiskit Runtime store (`~/.qiskit/qiskit-ibm.json`) — no pre-existing IBM Quantum credentials were configured.

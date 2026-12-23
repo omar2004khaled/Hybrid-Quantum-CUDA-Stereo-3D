@@ -1,0 +1,2086 @@
+{
+  "v2_config": {
+    "formulation_name": "F8_Hier_221to1073_25q_Huber",
+    "use_lrc_confidence": true,
+    "use_slanted_planes": true,
+    "penalty_type": "huber_truncated",
+    "qaoa_reps": 1,
+    "shots_sim_ideal": 512,
+    "shots_sim_noisy": 256,
+    "shots_qpu": 1024,
+    "mps_bond_dim": 12,
+    "guided_half_band": 4,
+    "guided_prior_weight": 0.008,
+    "seed": 42,
+    "scales": [
+      {
+        "name": "coarse",
+        "grid_rows": 13,
+        "grid_cols": 17,
+        "tile_rows": 5,
+        "tile_cols": 5,
+        "stride_r": 4,
+        "stride_c": 4,
+        "rounds": 1,
+        "lam_reg": 0.065,
+        "tau_smooth": 10.0,
+        "compactness": 14.0
+      },
+      {
+        "name": "fine",
+        "grid_rows": 29,
+        "grid_cols": 37,
+        "tile_rows": 5,
+        "tile_cols": 5,
+        "stride_r": 4,
+        "stride_c": 4,
+        "rounds": 2,
+        "lam_reg": 0.065,
+        "tau_smooth": 10.0,
+        "compactness": 14.0
+      }
+    ]
+  },
+  "scenes": {
+    "Motorcycle": {
+      "resolution": [
+        720,
+        486
+      ],
+      "num_disp": 80,
+      "epipolar_dy_px": 0.1191,
+      "cpu_sgbm": {
+        "metrics": {
+          "method": "CPU_StereoSGBM",
+          "scene_id": "Motorcycle",
+          "disp_mae_px": 1.9389,
+          "disp_rmse_px": 6.3613,
+          "bad_1px_pct": 13.51,
+          "bad_2px_pct": 10.9,
+          "bad_3px_pct": 9.88,
+          "bad_4px_pct": 9.25,
+          "non_occ_mae_px": 1.8997,
+          "non_occ_bad2_pct": 10.84,
+          "left_occ_mae_px": 3.1379,
+          "boundary_mae_px": 5.9216,
+          "boundary_bad2_pct": 37.85,
+          "depth_mae_m": 0.1123,
+          "depth_rmse_m": 0.3598,
+          "depth_rel_err_pct": 3.0,
+          "valid_pixel_coverage_pct": 100.0,
+          "matching_energy": 112262.94,
+          "smoothness_energy": 6455.44,
+          "total_energy": 118718.38,
+          "mean_energy_per_pixel": 0.339273,
+          "gt_eval_pixels": 340043
+        },
+        "timings_ms": {
+          "preprocess_ms": 0.279,
+          "cost_ms": 0.0,
+          "optimization_ms": 21.178,
+          "communication_ms": 0.0,
+          "postprocess_ms": 431.326,
+          "total_ms": 452.786
+        }
+      },
+      "cuda_sgm": {
+        "metrics": {
+          "method": "CUDA_AD_Census_SGM",
+          "scene_id": "Motorcycle",
+          "disp_mae_px": 1.136,
+          "disp_rmse_px": 4.4133,
+          "bad_1px_pct": 10.04,
+          "bad_2px_pct": 6.49,
+          "bad_3px_pct": 5.74,
+          "bad_4px_pct": 5.22,
+          "non_occ_mae_px": 1.1504,
+          "non_occ_bad2_pct": 6.69,
+          "left_occ_mae_px": 0.6941,
+          "boundary_mae_px": 3.7428,
+          "boundary_bad2_pct": 24.25,
+          "depth_mae_m": 0.0689,
+          "depth_rmse_m": 0.2658,
+          "depth_rel_err_pct": 1.9,
+          "valid_pixel_coverage_pct": 100.0,
+          "matching_energy": 106058.04,
+          "smoothness_energy": 5853.75,
+          "total_energy": 111911.79,
+          "mean_energy_per_pixel": 0.319821,
+          "gt_eval_pixels": 340043
+        },
+        "timings_ms": {
+          "preprocess_ms": 0.0,
+          "cost_ms": 21.117,
+          "optimization_ms": 37.734,
+          "communication_ms": 32.786,
+          "postprocess_ms": 0.153,
+          "total_ms": 91.79
+        },
+        "extra": {
+          "gpu_device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+          "compute_capability": "8.6",
+          "gpu_kernel_total_ms": 59.004,
+          "peak_alloc_vram_mb": 340.05,
+          "nvml_peak_util_pct": 0.0,
+          "nvml_mean_util_pct": 0.0,
+          "nvml_peak_mem_mb": 608.7,
+          "valid_lrc_pct": 88.11,
+          "mean_confidence": 0.5764
+        }
+      },
+      "v2_classical_sa": {
+        "coarse_regions": [
+          221,
+          221
+        ],
+        "fine_regions": [
+          1073,
+          1073
+        ],
+        "total_circuits": 138,
+        "fine_energy_init": 422.0011,
+        "fine_energy_final": 332.0432,
+        "fine_matching_final": 304.4871,
+        "fine_smoothness_final": 27.556,
+        "timings_ms": {
+          "preprocess_ms": 2331.353,
+          "cost_ms": 278.864,
+          "angle_opt_ms": 0.0,
+          "optimization_ms": 11044.944,
+          "communication_ms": 0.0,
+          "postprocess_ms": 113.821,
+          "gpu_refine_ms": 4.671,
+          "total_ms": 13984.087
+        },
+        "scale_logs": [
+          {
+            "scale_name": "coarse",
+            "grid": [
+              13,
+              17
+            ],
+            "tile": [
+              5,
+              5
+            ],
+            "num_regions": 221,
+            "regions_optimized": 221,
+            "num_tiles": 12,
+            "rounds": 1,
+            "energy_init": 84.4211,
+            "energy_final": 82.407,
+            "matching_final": 75.4094,
+            "smoothness_final": 6.9976,
+            "round_details": [
+              {
+                "round": 1,
+                "energy_start": 84.4211,
+                "energy_end": 82.407,
+                "energy_reduction": 2.014,
+                "flips": 34,
+                "tiles_improved": 10
+              }
+            ]
+          },
+          {
+            "scale_name": "fine",
+            "grid": [
+              29,
+              37
+            ],
+            "tile": [
+              5,
+              5
+            ],
+            "num_regions": 1073,
+            "regions_optimized": 1073,
+            "num_tiles": 63,
+            "rounds": 2,
+            "energy_init": 422.0011,
+            "energy_final": 332.0432,
+            "matching_final": 304.4871,
+            "smoothness_final": 27.556,
+            "round_details": [
+              {
+                "round": 1,
+                "energy_start": 422.0011,
+                "energy_end": 335.0466,
+                "energy_reduction": 86.9545,
+                "flips": 1175,
+                "tiles_improved": 63
+              },
+              {
+                "round": 2,
+                "energy_start": 335.0466,
+                "energy_end": 332.0432,
+                "energy_reduction": 3.0034,
+                "flips": 292,
+                "tiles_improved": 34
+              }
+            ]
+          }
+        ],
+        "metrics_raw": {
+          "method": "v2_classical_sa_raw",
+          "scene_id": "Motorcycle",
+          "disp_mae_px": 2.2954,
+          "disp_rmse_px": 6.441,
+          "bad_1px_pct": 31.27,
+          "bad_2px_pct": 18.06,
+          "bad_3px_pct": 13.48,
+          "bad_4px_pct": 10.88,
+          "non_occ_mae_px": 2.255,
+          "non_occ_bad2_pct": 16.89,
+          "left_occ_mae_px": 3.53,
+          "boundary_mae_px": 5.1876,
+          "boundary_bad2_pct": 36.27,
+          "depth_mae_m": 0.1164,
+          "depth_rmse_m": 0.3238,
+          "depth_rel_err_pct": 3.46,
+          "valid_pixel_coverage_pct": 100.0,
+          "matching_energy": 127172.92,
+          "smoothness_energy": 6991.36,
+          "total_energy": 134164.28,
+          "mean_energy_per_pixel": 0.383414,
+          "gt_eval_pixels": 340043
+        },
+        "metrics_refined": {
+          "method": "v2_Hybrid_classical_sa",
+          "scene_id": "Motorcycle",
+          "disp_mae_px": 1.9012,
+          "disp_rmse_px": 6.3288,
+          "bad_1px_pct": 16.61,
+          "bad_2px_pct": 12.63,
+          "bad_3px_pct": 10.86,
+          "bad_4px_pct": 9.53,
+          "non_occ_mae_px": 1.8361,
+          "non_occ_bad2_pct": 11.1,
+          "left_occ_mae_px": 3.8941,
+          "boundary_mae_px": 4.8857,
+          "boundary_bad2_pct": 30.98,
+          "depth_mae_m": 0.1,
+          "depth_rmse_m": 0.3202,
+          "depth_rel_err_pct": 2.9,
+          "valid_pixel_coverage_pct": 100.0,
+          "matching_energy": 108729.61,
+          "smoothness_energy": 7264.56,
+          "total_energy": 115994.16,
+          "mean_energy_per_pixel": 0.331488,
+          "gt_eval_pixels": 340043
+        }
+      },
+      "v2_qaoa_ideal": {
+        "coarse_regions": [
+          221,
+          221
+        ],
+        "fine_regions": [
+          1073,
+          1073
+        ],
+        "total_circuits": 138,
+        "fine_energy_init": 422.118,
+        "fine_energy_final": 331.5363,
+        "fine_matching_final": 303.3503,
+        "fine_smoothness_final": 28.186,
+        "timings_ms": {
+          "preprocess_ms": 2345.005,
+          "cost_ms": 425.637,
+          "angle_opt_ms": 4224.354,
+          "optimization_ms": 3553.983,
+          "communication_ms": 0.0,
+          "postprocess_ms": 147.5,
+          "gpu_refine_ms": 4.927,
+          "total_ms": 13053.992
+        },
+        "scale_logs": [
+          {
+            "scale_name": "coarse",
+            "grid": [
+              13,
+              17
+            ],
+            "tile": [
+              5,
+              5
+            ],
+            "num_regions": 221,
+            "regions_optimized": 221,
+            "num_tiles": 12,
+            "rounds": 1,
+            "energy_init": 84.4211,
+            "energy_final": 82.5168,
+            "matching_final": 75.3224,
+            "smoothness_final": 7.1944,
+            "round_details": [
+              {
+                "round": 1,
+                "energy_start": 84.4211,
+                "energy_end": 82.5168,
+                "energy_reduction": 1.9043,
+                "flips": 35,
+                "tiles_improved": 10
+              }
+            ]
+          },
+          {
+            "scale_name": "fine",
+            "grid": [
+              29,
+              37
+            ],
+            "tile": [
+              5,
+              5
+            ],
+            "num_regions": 1073,
+            "regions_optimized": 1073,
+            "num_tiles": 63,
+            "rounds": 2,
+            "energy_init": 422.118,
+            "energy_final": 331.5363,
+            "matching_final": 303.3503,
+            "smoothness_final": 28.186,
+            "round_details": [
+              {
+                "round": 1,
+                "energy_start": 422.118,
+                "energy_end": 335.1021,
+                "energy_reduction": 87.0159,
+                "flips": 1111,
+                "tiles_improved": 63
+              },
+              {
+                "round": 2,
+                "energy_start": 335.1021,
+                "energy_end": 331.5363,
+                "energy_reduction": 3.5658,
+                "flips": 337,
+                "tiles_improved": 34
+              }
+            ]
+          }
+        ],
+        "metrics_raw": {
+          "method": "v2_qaoa_ideal_raw",
+          "scene_id": "Motorcycle",
+          "disp_mae_px": 2.2258,
+          "disp_rmse_px": 6.3722,
+          "bad_1px_pct": 30.55,
+          "bad_2px_pct": 16.82,
+          "bad_3px_pct": 12.28,
+          "bad_4px_pct": 9.92,
+          "non_occ_mae_px": 2.2231,
+          "non_occ_bad2_pct": 16.11,
+          "left_occ_mae_px": 2.3058,
+          "boundary_mae_px": 5.1521,
+          "boundary_bad2_pct": 36.02,
+          "depth_mae_m": 0.1136,
+          "depth_rmse_m": 0.3216,
+          "depth_rel_err_pct": 3.36,
+          "valid_pixel_coverage_pct": 100.0,
+          "matching_energy": 126884.38,
+          "smoothness_energy": 7042.65,
+          "total_energy": 133927.03,
+          "mean_energy_per_pixel": 0.382736,
+          "gt_eval_pixels": 340043
+        },
+        "metrics_refined": {
+          "method": "v2_Hybrid_qaoa_ideal",
+          "scene_id": "Motorcycle",
+          "disp_mae_px": 1.8386,
+          "disp_rmse_px": 6.2637,
+          "bad_1px_pct": 15.99,
+          "bad_2px_pct": 11.82,
+          "bad_3px_pct": 10.0,
+          "bad_4px_pct": 8.72,
+          "non_occ_mae_px": 1.8152,
+          "non_occ_bad2_pct": 10.75,
+          "left_occ_mae_px": 2.5535,
+          "boundary_mae_px": 4.8541,
+          "boundary_bad2_pct": 30.63,
+          "depth_mae_m": 0.0974,
+          "depth_rmse_m": 0.3181,
+          "depth_rel_err_pct": 2.8,
+          "valid_pixel_coverage_pct": 100.0,
+          "matching_energy": 108687.02,
+          "smoothness_energy": 7215.66,
+          "total_energy": 115902.68,
+          "mean_energy_per_pixel": 0.331226,
+          "gt_eval_pixels": 340043
+        }
+      },
+      "v2_qaoa_noisy": {
+        "coarse_regions": [
+          221,
+          221
+        ],
+        "fine_regions": [
+          1073,
+          1073
+        ],
+        "total_circuits": 138,
+        "fine_energy_init": 420.7892,
+        "fine_energy_final": 332.4995,
+        "fine_matching_final": 303.8442,
+        "fine_smoothness_final": 28.6554,
+        "timings_ms": {
+          "preprocess_ms": 2622.388,
+          "cost_ms": 441.776,
+          "angle_opt_ms": 4265.81,
+          "optimization_ms": 31705.46,
+          "communication_ms": 0.0,
+          "postprocess_ms": 148.611,
+          "gpu_refine_ms": 4.858,
+          "total_ms": 41242.368
+        },
+        "scale_logs": [
+          {
+            "scale_name": "coarse",
+            "grid": [
+              13,
+              17
+            ],
+            "tile": [
+              5,
+              5
+            ],
+            "num_regions": 221,
+            "regions_optimized": 221,
+            "num_tiles": 12,
+            "rounds": 1,
+            "energy_init": 84.4211,
+            "energy_final": 82.5835,
+            "matching_final": 75.3416,
+            "smoothness_final": 7.242,
+            "round_details": [
+              {
+                "round": 1,
+                "energy_start": 84.4211,
+                "energy_end": 82.5835,
+                "energy_reduction": 1.8375,
+                "flips": 35,
+                "tiles_improved": 9
+              }
+            ]
+          },
+          {
+            "scale_name": "fine",
+            "grid": [
+              29,
+              37
+            ],
+            "tile": [
+              5,
+              5
+            ],
+            "num_regions": 1073,
+            "regions_optimized": 1073,
+            "num_tiles": 63,
+            "rounds": 2,
+            "energy_init": 420.7892,
+            "energy_final": 332.4995,
+            "matching_final": 303.8442,
+            "smoothness_final": 28.6554,
+            "round_details": [
+              {
+                "round": 1,
+                "energy_start": 420.7892,
+                "energy_end": 335.1094,
+                "energy_reduction": 85.6798,
+                "flips": 1108,
+                "tiles_improved": 63
+              },
+              {
+                "round": 2,
+                "energy_start": 335.1094,
+                "energy_end": 332.4995,
+                "energy_reduction": 2.6098,
+                "flips": 406,
+                "tiles_improved": 40
+              }
+            ]
+          }
+        ],
+        "metrics_raw": {
+          "method": "v2_qaoa_noisy_raw",
+          "scene_id": "Motorcycle",
+          "disp_mae_px": 2.2833,
+          "disp_rmse_px": 6.4441,
+          "bad_1px_pct": 31.05,
+          "bad_2px_pct": 17.62,
+          "bad_3px_pct": 13.03,
+          "bad_4px_pct": 10.54,
+          "non_occ_mae_px": 2.2397,
+          "non_occ_bad2_pct": 16.35,
+          "left_occ_mae_px": 3.6166,
+          "boundary_mae_px": 5.1932,
+          "boundary_bad2_pct": 36.22,
+          "depth_mae_m": 0.1161,
+          "depth_rmse_m": 0.3239,
+          "depth_rel_err_pct": 3.44,
+          "valid_pixel_coverage_pct": 100.0,
+          "matching_energy": 126958.87,
+          "smoothness_energy": 7121.97,
+          "total_energy": 134080.84,
+          "mean_energy_per_pixel": 0.383176,
+          "gt_eval_pixels": 340043
+        },
+        "metrics_refined": {
+          "method": "v2_Hybrid_qaoa_noisy",
+          "scene_id": "Motorcycle",
+          "disp_mae_px": 1.8942,
+          "disp_rmse_px": 6.3341,
+          "bad_1px_pct": 16.43,
+          "bad_2px_pct": 12.43,
+          "bad_3px_pct": 10.66,
+          "bad_4px_pct": 9.37,
+          "non_occ_mae_px": 1.8254,
+          "non_occ_bad2_pct": 10.83,
+          "left_occ_mae_px": 4.001,
+          "boundary_mae_px": 4.8899,
+          "boundary_bad2_pct": 30.83,
+          "depth_mae_m": 0.0997,
+          "depth_rmse_m": 0.3202,
+          "depth_rel_err_pct": 2.88,
+          "valid_pixel_coverage_pct": 100.0,
+          "matching_energy": 108614.93,
+          "smoothness_energy": 7261.08,
+          "total_energy": 115876.02,
+          "mean_energy_per_pixel": 0.33115,
+          "gt_eval_pixels": 340043
+        }
+      }
+    },
+    "Playtable": {
+      "resolution": [
+        720,
+        488
+      ],
+      "num_disp": 80,
+      "epipolar_dy_px": 0.1415,
+      "cpu_sgbm": {
+        "metrics": {
+          "method": "CPU_StereoSGBM",
+          "scene_id": "Playtable",
+          "disp_mae_px": 1.4867,
+          "disp_rmse_px": 3.9093,
+          "bad_1px_pct": 21.3,
+          "bad_2px_pct": 16.15,
+          "bad_3px_pct": 13.37,
+          "bad_4px_pct": 11.12,
+          "non_occ_mae_px": 1.4184,
+          "non_occ_bad2_pct": 14.99,
+          "left_occ_mae_px": 3.0034,
+          "boundary_mae_px": 3.8936,
+          "boundary_bad2_pct": 44.8,
+          "depth_mae_m": 0.0549,
+          "depth_rmse_m": 0.1512,
+          "depth_rel_err_pct": 2.46,
+          "valid_pixel_coverage_pct": 100.0,
+          "matching_energy": 113801.5,
+          "smoothness_energy": 8790.97,
+          "total_energy": 122592.47,
+          "mean_energy_per_pixel": 0.348908,
+          "gt_eval_pixels": 340457
+        },
+        "timings_ms": {
+          "preprocess_ms": 0.387,
+          "cost_ms": 0.0,
+          "optimization_ms": 19.892,
+          "communication_ms": 0.0,
+          "postprocess_ms": 439.781,
+          "total_ms": 460.064
+        }
+      },
+      "cuda_sgm": {
+        "metrics": {
+          "method": "CUDA_AD_Census_SGM",
+          "scene_id": "Playtable",
+          "disp_mae_px": 0.8991,
+          "disp_rmse_px": 2.9825,
+          "bad_1px_pct": 13.41,
+          "bad_2px_pct": 8.48,
+          "bad_3px_pct": 6.63,
+          "bad_4px_pct": 5.59,
+          "non_occ_mae_px": 0.8812,
+          "non_occ_bad2_pct": 8.15,
+          "left_occ_mae_px": 1.2965,
+          "boundary_mae_px": 2.5456,
+          "boundary_bad2_pct": 27.85,
+          "depth_mae_m": 0.0354,
+          "depth_rmse_m": 0.1319,
+          "depth_rel_err_pct": 1.6,
+          "valid_pixel_coverage_pct": 100.0,
+          "matching_energy": 109869.68,
+          "smoothness_energy": 7868.29,
+          "total_energy": 117737.96,
+          "mean_energy_per_pixel": 0.335092,
+          "gt_eval_pixels": 340457
+        },
+        "timings_ms": {
+          "preprocess_ms": 0.0,
+          "cost_ms": 22.097,
+          "optimization_ms": 37.811,
+          "communication_ms": 29.841,
+          "postprocess_ms": 0.153,
+          "total_ms": 89.902
+        },
+        "extra": {
+          "gpu_device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+          "compute_capability": "8.6",
+          "gpu_kernel_total_ms": 60.061,
+          "peak_alloc_vram_mb": 341.45,
+          "nvml_peak_util_pct": 0.0,
+          "nvml_mean_util_pct": 0.0,
+          "nvml_peak_mem_mb": 608.7,
+          "valid_lrc_pct": 84.37,
+          "mean_confidence": 0.4803
+        }
+      },
+      "v2_classical_sa": {
+        "coarse_regions": [
+          221,
+          221
+        ],
+        "fine_regions": [
+          1073,
+          1073
+        ],
+        "total_circuits": 138,
+        "fine_energy_init": 422.0037,
+        "fine_energy_final": 343.6198,
+        "fine_matching_final": 303.3432,
+        "fine_smoothness_final": 40.2766,
+        "timings_ms": {
+          "preprocess_ms": 2194.223,
+          "cost_ms": 589.445,
+          "angle_opt_ms": 0.0,
+          "optimization_ms": 12329.66,
+          "communication_ms": 0.0,
+          "postprocess_ms": 53.717,
+          "gpu_refine_ms": 0.48,
+          "total_ms": 15172.466
+        },
+        "scale_logs": [
+          {
+            "scale_name": "coarse",
+            "grid": [
+              13,
+              17
+            ],
+            "tile": [
+              5,
+              5
+            ],
+            "num_regions": 221,
+            "regions_optimized": 221,
+            "num_tiles": 12,
+            "rounds": 1,
+            "energy_init": 98.1564,
+            "energy_final": 87.1534,
+            "matching_final": 74.3404,
+            "smoothness_final": 12.813,
+            "round_details": [
+              {
+                "round": 1,
+                "energy_start": 98.1564,
+                "energy_end": 87.1534,
+                "energy_reduction": 11.003,
+                "flips": 63,
+                "tiles_improved": 12
+              }
+            ]
+          },
+          {
+            "scale_name": "fine",
+            "grid": [
+              29,
+              37
+            ],
+            "tile": [
+              5,
+              5
+            ],
+            "num_regions": 1073,
+            "regions_optimized": 1073,
+            "num_tiles": 63,
+            "rounds": 2,
+            "energy_init": 422.0037,
+            "energy_final": 343.6198,
+            "matching_final": 303.3432,
+            "smoothness_final": 40.2766,
+            "round_details": [
+              {
+                "round": 1,
+                "energy_start": 422.0037,
+                "energy_end": 348.1453,
+                "energy_reduction": 73.8584,
+                "flips": 1042,
+                "tiles_improved": 63
+              },
+              {
+                "round": 2,
+                "energy_start": 348.1453,
+                "energy_end": 343.6198,
+                "energy_reduction": 4.5255,
+                "flips": 388,
+                "tiles_improved": 45
+              }
+            ]
+          }
+        ],
+        "metrics_raw": {
+          "method": "v2_classical_sa_raw",
+          "scene_id": "Playtable",
+          "disp_mae_px": 3.0753,
+          "disp_rmse_px": 7.8295,
+          "bad_1px_pct": 47.33,
+          "bad_2px_pct": 29.17,
+          "bad_3px_pct": 22.84,
+          "bad_4px_pct": 17.9,
+          "non_occ_mae_px": 2.3682,
+          "non_occ_bad2_pct": 27.17,
+          "left_occ_mae_px": 18.7618,
+          "boundary_mae_px": 3.5083,
+          "boundary_bad2_pct": 42.5,
+          "depth_mae_m": 0.1193,
+          "depth_rmse_m": 0.3698,
+          "depth_rel_err_pct": 6.25,
+          "valid_pixel_coverage_pct": 99.61,
+          "matching_energy": 135673.06,
+          "smoothness_energy": 9741.82,
+          "total_energy": 145414.88,
+          "mean_energy_per_pixel": 0.413863,
+          "gt_eval_pixels": 340457
+        },
+        "metrics_refined": {
+          "method": "v2_Hybrid_classical_sa",
+          "scene_id": "Playtable",
+          "disp_mae_px": 2.6405,
+          "disp_rmse_px": 7.7921,
+          "bad_1px_pct": 29.61,
+          "bad_2px_pct": 23.84,
+          "bad_3px_pct": 20.16,
+          "bad_4px_pct": 16.71,
+          "non_occ_mae_px": 1.9026,
+          "non_occ_bad2_pct": 21.4,
+          "left_occ_mae_px": 19.0106,
+          "boundary_mae_px": 3.1676,
+          "boundary_bad2_pct": 35.95,
+          "depth_mae_m": 0.1014,
+          "depth_rmse_m": 0.3546,
+          "depth_rel_err_pct": 5.3,
+          "valid_pixel_coverage_pct": 99.46,
+          "matching_energy": 111094.45,
+          "smoothness_energy": 8787.45,
+          "total_energy": 119881.9,
+          "mean_energy_per_pixel": 0.341194,
+          "gt_eval_pixels": 340457
+        }
+      },
+      "v2_qaoa_ideal": {
+        "coarse_regions": [
+          221,
+          221
+        ],
+        "fine_regions": [
+          1073,
+          1073
+        ],
+        "total_circuits": 138,
+        "fine_energy_init": 420.4658,
+        "fine_energy_final": 342.3122,
+        "fine_matching_final": 302.14,
+        "fine_smoothness_final": 40.1722,
+        "timings_ms": {
+          "preprocess_ms": 2765.048,
+          "cost_ms": 506.11,
+          "angle_opt_ms": 5052.692,
+          "optimization_ms": 4272.611,
+          "communication_ms": 0.0,
+          "postprocess_ms": 140.236,
+          "gpu_refine_ms": 4.915,
+          "total_ms": 13956.31
+        },
+        "scale_logs": [
+          {
+            "scale_name": "coarse",
+            "grid": [
+              13,
+              17
+            ],
+            "tile": [
+              5,
+              5
+            ],
+            "num_regions": 221,
+            "regions_optimized": 221,
+            "num_tiles": 12,
+            "rounds": 1,
+            "energy_init": 98.1564,
+            "energy_final": 87.6311,
+            "matching_final": 74.9713,
+            "smoothness_final": 12.6598,
+            "round_details": [
+              {
+                "round": 1,
+                "energy_start": 98.1564,
+                "energy_end": 87.6311,
+                "energy_reduction": 10.5254,
+                "flips": 78,
+                "tiles_improved": 12
+              }
+            ]
+          },
+          {
+            "scale_name": "fine",
+            "grid": [
+              29,
+              37
+            ],
+            "tile": [
+              5,
+              5
+            ],
+            "num_regions": 1073,
+            "regions_optimized": 1073,
+            "num_tiles": 63,
+            "rounds": 2,
+            "energy_init": 420.4658,
+            "energy_final": 342.3122,
+            "matching_final": 302.14,
+            "smoothness_final": 40.1722,
+            "round_details": [
+              {
+                "round": 1,
+                "energy_start": 420.4658,
+                "energy_end": 346.7108,
+                "energy_reduction": 73.755,
+                "flips": 1025,
+                "tiles_improved": 63
+              },
+              {
+                "round": 2,
+                "energy_start": 346.7108,
+                "energy_end": 342.3122,
+                "energy_reduction": 4.3986,
+                "flips": 461,
+                "tiles_improved": 48
+              }
+            ]
+          }
+        ],
+        "metrics_raw": {
+          "method": "v2_qaoa_ideal_raw",
+          "scene_id": "Playtable",
+          "disp_mae_px": 2.8545,
+          "disp_rmse_px": 7.4131,
+          "bad_1px_pct": 46.37,
+          "bad_2px_pct": 27.68,
+          "bad_3px_pct": 21.09,
+          "bad_4px_pct": 16.11,
+          "non_occ_mae_px": 2.1377,
+          "non_occ_bad2_pct": 25.57,
+          "left_occ_mae_px": 18.7567,
+          "boundary_mae_px": 3.4901,
+          "boundary_bad2_pct": 41.34,
+          "depth_mae_m": 0.1085,
+          "depth_rmse_m": 0.3443,
+          "depth_rel_err_pct": 5.66,
+          "valid_pixel_coverage_pct": 99.61,
+          "matching_energy": 135101.76,
+          "smoothness_energy": 10147.14,
+          "total_energy": 145248.9,
+          "mean_energy_per_pixel": 0.413391,
+          "gt_eval_pixels": 340457
+        },
+        "metrics_refined": {
+          "method": "v2_Hybrid_qaoa_ideal",
+          "scene_id": "Playtable",
+          "disp_mae_px": 2.424,
+          "disp_rmse_px": 7.3699,
+          "bad_1px_pct": 28.41,
+          "bad_2px_pct": 22.34,
+          "bad_3px_pct": 18.52,
+          "bad_4px_pct": 15.01,
+          "non_occ_mae_px": 1.6767,
+          "non_occ_bad2_pct": 19.78,
+          "left_occ_mae_px": 19.0029,
+          "boundary_mae_px": 3.167,
+          "boundary_bad2_pct": 35.39,
+          "depth_mae_m": 0.0907,
+          "depth_rmse_m": 0.3263,
+          "depth_rel_err_pct": 4.71,
+          "valid_pixel_coverage_pct": 99.46,
+          "matching_energy": 110584.27,
+          "smoothness_energy": 8907.15,
+          "total_energy": 119491.42,
+          "mean_energy_per_pixel": 0.340083,
+          "gt_eval_pixels": 340457
+        }
+      },
+      "v2_qaoa_noisy": {
+        "coarse_regions": [
+          221,
+          221
+        ],
+        "fine_regions": [
+          1073,
+          1073
+        ],
+        "total_circuits": 138,
+        "fine_energy_init": 423.7794,
+        "fine_energy_final": 343.9722,
+        "fine_matching_final": 303.1826,
+        "fine_smoothness_final": 40.7896,
+        "timings_ms": {
+          "preprocess_ms": 2713.817,
+          "cost_ms": 654.036,
+          "angle_opt_ms": 5125.441,
+          "optimization_ms": 37401.978,
+          "communication_ms": 0.0,
+          "postprocess_ms": 163.952,
+          "gpu_refine_ms": 4.97,
+          "total_ms": 47971.249
+        },
+        "scale_logs": [
+          {
+            "scale_name": "coarse",
+            "grid": [
+              13,
+              17
+            ],
+            "tile": [
+              5,
+              5
+            ],
+            "num_regions": 221,
+            "regions_optimized": 221,
+            "num_tiles": 12,
+            "rounds": 1,
+            "energy_init": 98.1564,
+            "energy_final": 87.8904,
+            "matching_final": 74.8393,
+            "smoothness_final": 13.0511,
+            "round_details": [
+              {
+                "round": 1,
+                "energy_start": 98.1564,
+                "energy_end": 87.8904,
+                "energy_reduction": 10.266,
+                "flips": 80,
+                "tiles_improved": 12
+              }
+            ]
+          },
+          {
+            "scale_name": "fine",
+            "grid": [
+              29,
+              37
+            ],
+            "tile": [
+              5,
+              5
+            ],
+            "num_regions": 1073,
+            "regions_optimized": 1073,
+            "num_tiles": 63,
+            "rounds": 2,
+            "energy_init": 423.7794,
+            "energy_final": 343.9722,
+            "matching_final": 303.1826,
+            "smoothness_final": 40.7896,
+            "round_details": [
+              {
+                "round": 1,
+                "energy_start": 423.7794,
+                "energy_end": 349.0087,
+                "energy_reduction": 74.7707,
+                "flips": 992,
+                "tiles_improved": 63
+              },
+              {
+                "round": 2,
+                "energy_start": 349.0087,
+                "energy_end": 343.9722,
+                "energy_reduction": 5.0366,
+                "flips": 525,
+                "tiles_improved": 53
+              }
+            ]
+          }
+        ],
+        "metrics_raw": {
+          "method": "v2_qaoa_noisy_raw",
+          "scene_id": "Playtable",
+          "disp_mae_px": 2.9799,
+          "disp_rmse_px": 7.7823,
+          "bad_1px_pct": 46.33,
+          "bad_2px_pct": 27.64,
+          "bad_3px_pct": 21.14,
+          "bad_4px_pct": 16.45,
+          "non_occ_mae_px": 2.2647,
+          "non_occ_bad2_pct": 25.52,
+          "left_occ_mae_px": 18.8477,
+          "boundary_mae_px": 3.4673,
+          "boundary_bad2_pct": 40.95,
+          "depth_mae_m": 0.1152,
+          "depth_rmse_m": 0.3667,
+          "depth_rel_err_pct": 6.08,
+          "valid_pixel_coverage_pct": 99.61,
+          "matching_energy": 135474.75,
+          "smoothness_energy": 10252.87,
+          "total_energy": 145727.61,
+          "mean_energy_per_pixel": 0.414753,
+          "gt_eval_pixels": 340457
+        },
+        "metrics_refined": {
+          "method": "v2_Hybrid_qaoa_noisy",
+          "scene_id": "Playtable",
+          "disp_mae_px": 2.5494,
+          "disp_rmse_px": 7.7472,
+          "bad_1px_pct": 28.07,
+          "bad_2px_pct": 22.22,
+          "bad_3px_pct": 18.75,
+          "bad_4px_pct": 15.48,
+          "non_occ_mae_px": 1.804,
+          "non_occ_bad2_pct": 19.68,
+          "left_occ_mae_px": 19.0881,
+          "boundary_mae_px": 3.1243,
+          "boundary_bad2_pct": 34.64,
+          "depth_mae_m": 0.0975,
+          "depth_rmse_m": 0.3506,
+          "depth_rel_err_pct": 5.13,
+          "valid_pixel_coverage_pct": 99.46,
+          "matching_energy": 110815.99,
+          "smoothness_energy": 8970.83,
+          "total_energy": 119786.82,
+          "mean_energy_per_pixel": 0.340923,
+          "gt_eval_pixels": 340457
+        }
+      }
+    },
+    "Piano": {
+      "resolution": [
+        720,
+        490
+      ],
+      "num_disp": 80,
+      "epipolar_dy_px": 0.0976,
+      "cpu_sgbm": {
+        "metrics": {
+          "method": "CPU_StereoSGBM",
+          "scene_id": "Piano",
+          "disp_mae_px": 1.906,
+          "disp_rmse_px": 3.7969,
+          "bad_1px_pct": 31.18,
+          "bad_2px_pct": 25.96,
+          "bad_3px_pct": 22.33,
+          "bad_4px_pct": 18.24,
+          "non_occ_mae_px": 1.7853,
+          "non_occ_bad2_pct": 23.59,
+          "left_occ_mae_px": 5.1279,
+          "boundary_mae_px": 3.1443,
+          "boundary_bad2_pct": 39.17,
+          "depth_mae_m": 0.0728,
+          "depth_rmse_m": 0.1442,
+          "depth_rel_err_pct": 3.14,
+          "valid_pixel_coverage_pct": 100.0,
+          "matching_energy": 92907.76,
+          "smoothness_energy": 8432.25,
+          "total_energy": 101340.0,
+          "mean_energy_per_pixel": 0.287245,
+          "gt_eval_pixels": 332283
+        },
+        "timings_ms": {
+          "preprocess_ms": 0.202,
+          "cost_ms": 0.0,
+          "optimization_ms": 18.915,
+          "communication_ms": 0.0,
+          "postprocess_ms": 431.526,
+          "total_ms": 450.645
+        }
+      },
+      "cuda_sgm": {
+        "metrics": {
+          "method": "CUDA_AD_Census_SGM",
+          "scene_id": "Piano",
+          "disp_mae_px": 1.4749,
+          "disp_rmse_px": 3.3962,
+          "bad_1px_pct": 26.31,
+          "bad_2px_pct": 20.14,
+          "bad_3px_pct": 16.76,
+          "bad_4px_pct": 13.49,
+          "non_occ_mae_px": 1.4398,
+          "non_occ_bad2_pct": 19.14,
+          "left_occ_mae_px": 2.4109,
+          "boundary_mae_px": 2.2857,
+          "boundary_bad2_pct": 28.24,
+          "depth_mae_m": 0.0654,
+          "depth_rmse_m": 0.1661,
+          "depth_rel_err_pct": 2.72,
+          "valid_pixel_coverage_pct": 100.0,
+          "matching_energy": 88422.14,
+          "smoothness_energy": 7135.54,
+          "total_energy": 95557.68,
+          "mean_energy_per_pixel": 0.270855,
+          "gt_eval_pixels": 332283
+        },
+        "timings_ms": {
+          "preprocess_ms": 0.0,
+          "cost_ms": 21.341,
+          "optimization_ms": 38.029,
+          "communication_ms": 31.978,
+          "postprocess_ms": 0.153,
+          "total_ms": 91.501
+        },
+        "extra": {
+          "gpu_device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+          "compute_capability": "8.6",
+          "gpu_kernel_total_ms": 59.523,
+          "peak_alloc_vram_mb": 342.85,
+          "nvml_peak_util_pct": 0.0,
+          "nvml_mean_util_pct": 0.0,
+          "nvml_peak_mem_mb": 705.4,
+          "valid_lrc_pct": 86.72,
+          "mean_confidence": 0.5523
+        }
+      },
+      "v2_classical_sa": {
+        "coarse_regions": [
+          221,
+          221
+        ],
+        "fine_regions": [
+          1073,
+          1073
+        ],
+        "total_circuits": 138,
+        "fine_energy_init": 358.4391,
+        "fine_energy_final": 299.4186,
+        "fine_matching_final": 257.6521,
+        "fine_smoothness_final": 41.7665,
+        "timings_ms": {
+          "preprocess_ms": 2280.031,
+          "cost_ms": 435.504,
+          "angle_opt_ms": 0.0,
+          "optimization_ms": 11811.958,
+          "communication_ms": 0.0,
+          "postprocess_ms": 120.9,
+          "gpu_refine_ms": 4.988,
+          "total_ms": 14742.541
+        },
+        "scale_logs": [
+          {
+            "scale_name": "coarse",
+            "grid": [
+              13,
+              17
+            ],
+            "tile": [
+              5,
+              5
+            ],
+            "num_regions": 221,
+            "regions_optimized": 221,
+            "num_tiles": 12,
+            "rounds": 1,
+            "energy_init": 86.3855,
+            "energy_final": 76.6224,
+            "matching_final": 64.599,
+            "smoothness_final": 12.0234,
+            "round_details": [
+              {
+                "round": 1,
+                "energy_start": 86.3855,
+                "energy_end": 76.6224,
+                "energy_reduction": 9.7631,
+                "flips": 90,
+                "tiles_improved": 12
+              }
+            ]
+          },
+          {
+            "scale_name": "fine",
+            "grid": [
+              29,
+              37
+            ],
+            "tile": [
+              5,
+              5
+            ],
+            "num_regions": 1073,
+            "regions_optimized": 1073,
+            "num_tiles": 63,
+            "rounds": 2,
+            "energy_init": 358.4391,
+            "energy_final": 299.4186,
+            "matching_final": 257.6521,
+            "smoothness_final": 41.7665,
+            "round_details": [
+              {
+                "round": 1,
+                "energy_start": 358.4391,
+                "energy_end": 303.3902,
+                "energy_reduction": 55.0489,
+                "flips": 999,
+                "tiles_improved": 63
+              },
+              {
+                "round": 2,
+                "energy_start": 303.3902,
+                "energy_end": 299.4186,
+                "energy_reduction": 3.9716,
+                "flips": 415,
+                "tiles_improved": 48
+              }
+            ]
+          }
+        ],
+        "metrics_raw": {
+          "method": "v2_classical_sa_raw",
+          "scene_id": "Piano",
+          "disp_mae_px": 1.891,
+          "disp_rmse_px": 3.1494,
+          "bad_1px_pct": 44.53,
+          "bad_2px_pct": 28.35,
+          "bad_3px_pct": 21.1,
+          "bad_4px_pct": 15.87,
+          "non_occ_mae_px": 1.8815,
+          "non_occ_bad2_pct": 28.04,
+          "left_occ_mae_px": 2.1437,
+          "boundary_mae_px": 2.643,
+          "boundary_bad2_pct": 39.89,
+          "depth_mae_m": 0.0767,
+          "depth_rmse_m": 0.1345,
+          "depth_rel_err_pct": 3.28,
+          "valid_pixel_coverage_pct": 100.0,
+          "matching_energy": 109283.9,
+          "smoothness_energy": 8720.01,
+          "total_energy": 118003.91,
+          "mean_energy_per_pixel": 0.334478,
+          "gt_eval_pixels": 332283
+        },
+        "metrics_refined": {
+          "method": "v2_Hybrid_classical_sa",
+          "scene_id": "Piano",
+          "disp_mae_px": 1.5685,
+          "disp_rmse_px": 3.0529,
+          "bad_1px_pct": 31.72,
+          "bad_2px_pct": 25.01,
+          "bad_3px_pct": 20.42,
+          "bad_4px_pct": 15.62,
+          "non_occ_mae_px": 1.5268,
+          "non_occ_bad2_pct": 24.12,
+          "left_occ_mae_px": 2.6831,
+          "boundary_mae_px": 2.2837,
+          "boundary_bad2_pct": 32.94,
+          "depth_mae_m": 0.065,
+          "depth_rmse_m": 0.1315,
+          "depth_rel_err_pct": 2.74,
+          "valid_pixel_coverage_pct": 100.0,
+          "matching_energy": 90785.64,
+          "smoothness_energy": 7862.58,
+          "total_energy": 98648.21,
+          "mean_energy_per_pixel": 0.279615,
+          "gt_eval_pixels": 332283
+        }
+      },
+      "v2_qaoa_ideal": {
+        "coarse_regions": [
+          221,
+          221
+        ],
+        "fine_regions": [
+          1073,
+          1073
+        ],
+        "total_circuits": 138,
+        "fine_energy_init": 360.9936,
+        "fine_energy_final": 300.6852,
+        "fine_matching_final": 258.1983,
+        "fine_smoothness_final": 42.4868,
+        "timings_ms": {
+          "preprocess_ms": 2283.786,
+          "cost_ms": 529.289,
+          "angle_opt_ms": 4528.232,
+          "optimization_ms": 3965.816,
+          "communication_ms": 0.0,
+          "postprocess_ms": 171.732,
+          "gpu_refine_ms": 4.799,
+          "total_ms": 12816.738
+        },
+        "scale_logs": [
+          {
+            "scale_name": "coarse",
+            "grid": [
+              13,
+              17
+            ],
+            "tile": [
+              5,
+              5
+            ],
+            "num_regions": 221,
+            "regions_optimized": 221,
+            "num_tiles": 12,
+            "rounds": 1,
+            "energy_init": 86.3855,
+            "energy_final": 77.4512,
+            "matching_final": 64.5698,
+            "smoothness_final": 12.8814,
+            "round_details": [
+              {
+                "round": 1,
+                "energy_start": 86.3855,
+                "energy_end": 77.4512,
+                "energy_reduction": 8.9343,
+                "flips": 85,
+                "tiles_improved": 12
+              }
+            ]
+          },
+          {
+            "scale_name": "fine",
+            "grid": [
+              29,
+              37
+            ],
+            "tile": [
+              5,
+              5
+            ],
+            "num_regions": 1073,
+            "regions_optimized": 1073,
+            "num_tiles": 63,
+            "rounds": 2,
+            "energy_init": 360.9936,
+            "energy_final": 300.6852,
+            "matching_final": 258.1983,
+            "smoothness_final": 42.4868,
+            "round_details": [
+              {
+                "round": 1,
+                "energy_start": 360.9936,
+                "energy_end": 305.488,
+                "energy_reduction": 55.5056,
+                "flips": 915,
+                "tiles_improved": 62
+              },
+              {
+                "round": 2,
+                "energy_start": 305.488,
+                "energy_end": 300.6852,
+                "energy_reduction": 4.8029,
+                "flips": 459,
+                "tiles_improved": 46
+              }
+            ]
+          }
+        ],
+        "metrics_raw": {
+          "method": "v2_qaoa_ideal_raw",
+          "scene_id": "Piano",
+          "disp_mae_px": 1.8988,
+          "disp_rmse_px": 3.1375,
+          "bad_1px_pct": 45.01,
+          "bad_2px_pct": 28.87,
+          "bad_3px_pct": 21.7,
+          "bad_4px_pct": 16.28,
+          "non_occ_mae_px": 1.8869,
+          "non_occ_bad2_pct": 28.53,
+          "left_occ_mae_px": 2.2157,
+          "boundary_mae_px": 2.6612,
+          "boundary_bad2_pct": 40.65,
+          "depth_mae_m": 0.077,
+          "depth_rmse_m": 0.1334,
+          "depth_rel_err_pct": 3.29,
+          "valid_pixel_coverage_pct": 100.0,
+          "matching_energy": 109533.13,
+          "smoothness_energy": 8785.11,
+          "total_energy": 118318.23,
+          "mean_energy_per_pixel": 0.335369,
+          "gt_eval_pixels": 332283
+        },
+        "metrics_refined": {
+          "method": "v2_Hybrid_qaoa_ideal",
+          "scene_id": "Piano",
+          "disp_mae_px": 1.5648,
+          "disp_rmse_px": 3.0364,
+          "bad_1px_pct": 31.88,
+          "bad_2px_pct": 25.15,
+          "bad_3px_pct": 20.64,
+          "bad_4px_pct": 15.59,
+          "non_occ_mae_px": 1.5222,
+          "non_occ_bad2_pct": 24.2,
+          "left_occ_mae_px": 2.7036,
+          "boundary_mae_px": 2.3002,
+          "boundary_bad2_pct": 33.29,
+          "depth_mae_m": 0.0649,
+          "depth_rmse_m": 0.1301,
+          "depth_rel_err_pct": 2.74,
+          "valid_pixel_coverage_pct": 100.0,
+          "matching_energy": 90723.0,
+          "smoothness_energy": 7916.59,
+          "total_energy": 98639.58,
+          "mean_energy_per_pixel": 0.279591,
+          "gt_eval_pixels": 332283
+        }
+      },
+      "v2_qaoa_noisy": {
+        "coarse_regions": [
+          221,
+          221
+        ],
+        "fine_regions": [
+          1073,
+          1073
+        ],
+        "total_circuits": 138,
+        "fine_energy_init": 363.2497,
+        "fine_energy_final": 301.2474,
+        "fine_matching_final": 258.0938,
+        "fine_smoothness_final": 43.1536,
+        "timings_ms": {
+          "preprocess_ms": 2328.822,
+          "cost_ms": 538.437,
+          "angle_opt_ms": 4743.561,
+          "optimization_ms": 36109.846,
+          "communication_ms": 0.0,
+          "postprocess_ms": 179.204,
+          "gpu_refine_ms": 4.849,
+          "total_ms": 45830.43
+        },
+        "scale_logs": [
+          {
+            "scale_name": "coarse",
+            "grid": [
+              13,
+              17
+            ],
+            "tile": [
+              5,
+              5
+            ],
+            "num_regions": 221,
+            "regions_optimized": 221,
+            "num_tiles": 12,
+            "rounds": 1,
+            "energy_init": 86.3855,
+            "energy_final": 77.605,
+            "matching_final": 64.4281,
+            "smoothness_final": 13.1769,
+            "round_details": [
+              {
+                "round": 1,
+                "energy_start": 86.3855,
+                "energy_end": 77.605,
+                "energy_reduction": 8.7804,
+                "flips": 86,
+                "tiles_improved": 12
+              }
+            ]
+          },
+          {
+            "scale_name": "fine",
+            "grid": [
+              29,
+              37
+            ],
+            "tile": [
+              5,
+              5
+            ],
+            "num_regions": 1073,
+            "regions_optimized": 1073,
+            "num_tiles": 63,
+            "rounds": 2,
+            "energy_init": 363.2497,
+            "energy_final": 301.2474,
+            "matching_final": 258.0938,
+            "smoothness_final": 43.1536,
+            "round_details": [
+              {
+                "round": 1,
+                "energy_start": 363.2497,
+                "energy_end": 306.8915,
+                "energy_reduction": 56.3583,
+                "flips": 947,
+                "tiles_improved": 62
+              },
+              {
+                "round": 2,
+                "energy_start": 306.8915,
+                "energy_end": 301.2474,
+                "energy_reduction": 5.6441,
+                "flips": 564,
+                "tiles_improved": 53
+              }
+            ]
+          }
+        ],
+        "metrics_raw": {
+          "method": "v2_qaoa_noisy_raw",
+          "scene_id": "Piano",
+          "disp_mae_px": 1.9162,
+          "disp_rmse_px": 3.1627,
+          "bad_1px_pct": 45.4,
+          "bad_2px_pct": 29.02,
+          "bad_3px_pct": 21.81,
+          "bad_4px_pct": 16.42,
+          "non_occ_mae_px": 1.9086,
+          "non_occ_bad2_pct": 28.71,
+          "left_occ_mae_px": 2.1191,
+          "boundary_mae_px": 2.6177,
+          "boundary_bad2_pct": 40.1,
+          "depth_mae_m": 0.0776,
+          "depth_rmse_m": 0.1347,
+          "depth_rel_err_pct": 3.32,
+          "valid_pixel_coverage_pct": 100.0,
+          "matching_energy": 109443.89,
+          "smoothness_energy": 8706.94,
+          "total_energy": 118150.83,
+          "mean_energy_per_pixel": 0.334895,
+          "gt_eval_pixels": 332283
+        },
+        "metrics_refined": {
+          "method": "v2_Hybrid_qaoa_noisy",
+          "scene_id": "Piano",
+          "disp_mae_px": 1.5716,
+          "disp_rmse_px": 3.0666,
+          "bad_1px_pct": 31.24,
+          "bad_2px_pct": 25.07,
+          "bad_3px_pct": 20.58,
+          "bad_4px_pct": 15.92,
+          "non_occ_mae_px": 1.5352,
+          "non_occ_bad2_pct": 24.27,
+          "left_occ_mae_px": 2.5427,
+          "boundary_mae_px": 2.2468,
+          "boundary_bad2_pct": 32.28,
+          "depth_mae_m": 0.0651,
+          "depth_rmse_m": 0.1315,
+          "depth_rel_err_pct": 2.75,
+          "valid_pixel_coverage_pct": 100.0,
+          "matching_energy": 90523.8,
+          "smoothness_energy": 7877.75,
+          "total_energy": 98401.55,
+          "mean_energy_per_pixel": 0.278916,
+          "gt_eval_pixels": 332283
+        }
+      }
+    },
+    "Adirondack": {
+      "resolution": [
+        720,
+        497
+      ],
+      "num_disp": 80,
+      "epipolar_dy_px": 0.0568,
+      "cpu_sgbm": {
+        "metrics": {
+          "method": "CPU_StereoSGBM",
+          "scene_id": "Adirondack",
+          "disp_mae_px": 2.6432,
+          "disp_rmse_px": 7.2189,
+          "bad_1px_pct": 21.24,
+          "bad_2px_pct": 14.62,
+          "bad_3px_pct": 13.02,
+          "bad_4px_pct": 12.21,
+          "non_occ_mae_px": 2.419,
+          "non_occ_bad2_pct": 13.35,
+          "left_occ_mae_px": 13.1021,
+          "boundary_mae_px": 6.3828,
+          "boundary_bad2_pct": 39.6,
+          "depth_mae_m": 0.0827,
+          "depth_rmse_m": 0.2309,
+          "depth_rel_err_pct": 3.05,
+          "valid_pixel_coverage_pct": 100.0,
+          "matching_energy": 129918.61,
+          "smoothness_energy": 7964.67,
+          "total_energy": 137883.28,
+          "mean_energy_per_pixel": 0.385321,
+          "gt_eval_pixels": 355721
+        },
+        "timings_ms": {
+          "preprocess_ms": 0.249,
+          "cost_ms": 0.0,
+          "optimization_ms": 20.535,
+          "communication_ms": 0.0,
+          "postprocess_ms": 511.572,
+          "total_ms": 532.358
+        }
+      },
+      "cuda_sgm": {
+        "metrics": {
+          "method": "CUDA_AD_Census_SGM",
+          "scene_id": "Adirondack",
+          "disp_mae_px": 1.5131,
+          "disp_rmse_px": 5.9046,
+          "bad_1px_pct": 12.3,
+          "bad_2px_pct": 7.88,
+          "bad_3px_pct": 6.67,
+          "bad_4px_pct": 5.97,
+          "non_occ_mae_px": 1.5038,
+          "non_occ_bad2_pct": 7.59,
+          "left_occ_mae_px": 1.9479,
+          "boundary_mae_px": 4.0982,
+          "boundary_bad2_pct": 25.25,
+          "depth_mae_m": 0.0432,
+          "depth_rmse_m": 0.1591,
+          "depth_rel_err_pct": 1.71,
+          "valid_pixel_coverage_pct": 100.0,
+          "matching_energy": 122369.64,
+          "smoothness_energy": 7940.34,
+          "total_energy": 130309.98,
+          "mean_energy_per_pixel": 0.364157,
+          "gt_eval_pixels": 355721
+        },
+        "timings_ms": {
+          "preprocess_ms": 0.0,
+          "cost_ms": 21.578,
+          "optimization_ms": 38.527,
+          "communication_ms": 33.674,
+          "postprocess_ms": 0.155,
+          "total_ms": 93.933
+        },
+        "extra": {
+          "gpu_device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+          "compute_capability": "8.6",
+          "gpu_kernel_total_ms": 60.26,
+          "peak_alloc_vram_mb": 347.75,
+          "nvml_peak_util_pct": 0.0,
+          "nvml_mean_util_pct": 0.0,
+          "nvml_peak_mem_mb": 711.4,
+          "valid_lrc_pct": 85.32,
+          "mean_confidence": 0.4707
+        }
+      },
+      "v2_classical_sa": {
+        "coarse_regions": [
+          221,
+          221
+        ],
+        "fine_regions": [
+          1073,
+          1073
+        ],
+        "total_circuits": 138,
+        "fine_energy_init": 379.8088,
+        "fine_energy_final": 324.6273,
+        "fine_matching_final": 291.3243,
+        "fine_smoothness_final": 33.303,
+        "timings_ms": {
+          "preprocess_ms": 2423.127,
+          "cost_ms": 524.18,
+          "angle_opt_ms": 0.0,
+          "optimization_ms": 11571.06,
+          "communication_ms": 0.0,
+          "postprocess_ms": 121.498,
+          "gpu_refine_ms": 5.13,
+          "total_ms": 14695.486
+        },
+        "scale_logs": [
+          {
+            "scale_name": "coarse",
+            "grid": [
+              13,
+              17
+            ],
+            "tile": [
+              5,
+              5
+            ],
+            "num_regions": 221,
+            "regions_optimized": 221,
+            "num_tiles": 12,
+            "rounds": 1,
+            "energy_init": 85.7761,
+            "energy_final": 80.3462,
+            "matching_final": 67.8443,
+            "smoothness_final": 12.5018,
+            "round_details": [
+              {
+                "round": 1,
+                "energy_start": 85.7761,
+                "energy_end": 80.3462,
+                "energy_reduction": 5.4299,
+                "flips": 57,
+                "tiles_improved": 12
+              }
+            ]
+          },
+          {
+            "scale_name": "fine",
+            "grid": [
+              29,
+              37
+            ],
+            "tile": [
+              5,
+              5
+            ],
+            "num_regions": 1073,
+            "regions_optimized": 1073,
+            "num_tiles": 63,
+            "rounds": 2,
+            "energy_init": 379.8088,
+            "energy_final": 324.6273,
+            "matching_final": 291.3243,
+            "smoothness_final": 33.303,
+            "round_details": [
+              {
+                "round": 1,
+                "energy_start": 379.8088,
+                "energy_end": 328.9622,
+                "energy_reduction": 50.8466,
+                "flips": 1046,
+                "tiles_improved": 63
+              },
+              {
+                "round": 2,
+                "energy_start": 328.9622,
+                "energy_end": 324.6273,
+                "energy_reduction": 4.3348,
+                "flips": 422,
+                "tiles_improved": 43
+              }
+            ]
+          }
+        ],
+        "metrics_raw": {
+          "method": "v2_classical_sa_raw",
+          "scene_id": "Adirondack",
+          "disp_mae_px": 1.9442,
+          "disp_rmse_px": 5.5769,
+          "bad_1px_pct": 26.96,
+          "bad_2px_pct": 15.99,
+          "bad_3px_pct": 11.46,
+          "bad_4px_pct": 9.01,
+          "non_occ_mae_px": 1.8799,
+          "non_occ_bad2_pct": 15.38,
+          "left_occ_mae_px": 4.942,
+          "boundary_mae_px": 4.6384,
+          "boundary_bad2_pct": 37.73,
+          "depth_mae_m": 0.0563,
+          "depth_rmse_m": 0.1651,
+          "depth_rel_err_pct": 2.26,
+          "valid_pixel_coverage_pct": 100.0,
+          "matching_energy": 135372.59,
+          "smoothness_energy": 5459.39,
+          "total_energy": 140831.98,
+          "mean_energy_per_pixel": 0.393561,
+          "gt_eval_pixels": 355721
+        },
+        "metrics_refined": {
+          "method": "v2_Hybrid_classical_sa",
+          "scene_id": "Adirondack",
+          "disp_mae_px": 1.6371,
+          "disp_rmse_px": 5.4933,
+          "bad_1px_pct": 17.35,
+          "bad_2px_pct": 12.11,
+          "bad_3px_pct": 9.63,
+          "bad_4px_pct": 7.89,
+          "non_occ_mae_px": 1.5519,
+          "non_occ_bad2_pct": 10.94,
+          "left_occ_mae_px": 5.6118,
+          "boundary_mae_px": 4.2404,
+          "boundary_bad2_pct": 29.41,
+          "depth_mae_m": 0.0486,
+          "depth_rmse_m": 0.1635,
+          "depth_rel_err_pct": 1.9,
+          "valid_pixel_coverage_pct": 100.0,
+          "matching_energy": 125134.73,
+          "smoothness_energy": 7346.67,
+          "total_energy": 132481.4,
+          "mean_energy_per_pixel": 0.370225,
+          "gt_eval_pixels": 355721
+        }
+      },
+      "v2_qaoa_ideal": {
+        "coarse_regions": [
+          221,
+          221
+        ],
+        "fine_regions": [
+          1073,
+          1073
+        ],
+        "total_circuits": 138,
+        "fine_energy_init": 380.0049,
+        "fine_energy_final": 325.1954,
+        "fine_matching_final": 291.3484,
+        "fine_smoothness_final": 33.847,
+        "timings_ms": {
+          "preprocess_ms": 2352.875,
+          "cost_ms": 570.965,
+          "angle_opt_ms": 4378.626,
+          "optimization_ms": 3719.182,
+          "communication_ms": 0.0,
+          "postprocess_ms": 156.447,
+          "gpu_refine_ms": 4.938,
+          "total_ms": 12525.595
+        },
+        "scale_logs": [
+          {
+            "scale_name": "coarse",
+            "grid": [
+              13,
+              17
+            ],
+            "tile": [
+              5,
+              5
+            ],
+            "num_regions": 221,
+            "regions_optimized": 221,
+            "num_tiles": 12,
+            "rounds": 1,
+            "energy_init": 85.7761,
+            "energy_final": 80.1882,
+            "matching_final": 68.0928,
+            "smoothness_final": 12.0955,
+            "round_details": [
+              {
+                "round": 1,
+                "energy_start": 85.7761,
+                "energy_end": 80.1882,
+                "energy_reduction": 5.5879,
+                "flips": 66,
+                "tiles_improved": 11
+              }
+            ]
+          },
+          {
+            "scale_name": "fine",
+            "grid": [
+              29,
+              37
+            ],
+            "tile": [
+              5,
+              5
+            ],
+            "num_regions": 1073,
+            "regions_optimized": 1073,
+            "num_tiles": 63,
+            "rounds": 2,
+            "energy_init": 380.0049,
+            "energy_final": 325.1954,
+            "matching_final": 291.3484,
+            "smoothness_final": 33.847,
+            "round_details": [
+              {
+                "round": 1,
+                "energy_start": 380.0049,
+                "energy_end": 328.9537,
+                "energy_reduction": 51.0512,
+                "flips": 947,
+                "tiles_improved": 63
+              },
+              {
+                "round": 2,
+                "energy_start": 328.9537,
+                "energy_end": 325.1954,
+                "energy_reduction": 3.7583,
+                "flips": 474,
+                "tiles_improved": 45
+              }
+            ]
+          }
+        ],
+        "metrics_raw": {
+          "method": "v2_qaoa_ideal_raw",
+          "scene_id": "Adirondack",
+          "disp_mae_px": 1.9443,
+          "disp_rmse_px": 5.5561,
+          "bad_1px_pct": 27.32,
+          "bad_2px_pct": 16.26,
+          "bad_3px_pct": 11.35,
+          "bad_4px_pct": 8.9,
+          "non_occ_mae_px": 1.8833,
+          "non_occ_bad2_pct": 15.67,
+          "left_occ_mae_px": 4.7928,
+          "boundary_mae_px": 4.5295,
+          "boundary_bad2_pct": 36.57,
+          "depth_mae_m": 0.0564,
+          "depth_rmse_m": 0.1644,
+          "depth_rel_err_pct": 2.26,
+          "valid_pixel_coverage_pct": 100.0,
+          "matching_energy": 135307.88,
+          "smoothness_energy": 5616.3,
+          "total_energy": 140924.18,
+          "mean_energy_per_pixel": 0.393819,
+          "gt_eval_pixels": 355721
+        },
+        "metrics_refined": {
+          "method": "v2_Hybrid_qaoa_ideal",
+          "scene_id": "Adirondack",
+          "disp_mae_px": 1.633,
+          "disp_rmse_px": 5.4688,
+          "bad_1px_pct": 17.55,
+          "bad_2px_pct": 12.23,
+          "bad_3px_pct": 9.64,
+          "bad_4px_pct": 7.81,
+          "non_occ_mae_px": 1.5497,
+          "non_occ_bad2_pct": 11.09,
+          "left_occ_mae_px": 5.5192,
+          "boundary_mae_px": 4.1486,
+          "boundary_bad2_pct": 28.36,
+          "depth_mae_m": 0.0485,
+          "depth_rmse_m": 0.1627,
+          "depth_rel_err_pct": 1.9,
+          "valid_pixel_coverage_pct": 100.0,
+          "matching_energy": 124918.18,
+          "smoothness_energy": 7363.36,
+          "total_energy": 132281.54,
+          "mean_energy_per_pixel": 0.369667,
+          "gt_eval_pixels": 355721
+        }
+      },
+      "v2_qaoa_noisy": {
+        "coarse_regions": [
+          221,
+          221
+        ],
+        "fine_regions": [
+          1073,
+          1073
+        ],
+        "total_circuits": 138,
+        "fine_energy_init": 384.3456,
+        "fine_energy_final": 327.3032,
+        "fine_matching_final": 292.3619,
+        "fine_smoothness_final": 34.9412,
+        "timings_ms": {
+          "preprocess_ms": 2443.698,
+          "cost_ms": 580.515,
+          "angle_opt_ms": 4306.192,
+          "optimization_ms": 33111.374,
+          "communication_ms": 0.0,
+          "postprocess_ms": 175.863,
+          "gpu_refine_ms": 4.935,
+          "total_ms": 42546.472
+        },
+        "scale_logs": [
+          {
+            "scale_name": "coarse",
+            "grid": [
+              13,
+              17
+            ],
+            "tile": [
+              5,
+              5
+            ],
+            "num_regions": 221,
+            "regions_optimized": 221,
+            "num_tiles": 12,
+            "rounds": 1,
+            "energy_init": 85.7761,
+            "energy_final": 82.0233,
+            "matching_final": 68.1441,
+            "smoothness_final": 13.8792,
+            "round_details": [
+              {
+                "round": 1,
+                "energy_start": 85.7761,
+                "energy_end": 82.0233,
+                "energy_reduction": 3.7528,
+                "flips": 55,
+                "tiles_improved": 10
+              }
+            ]
+          },
+          {
+            "scale_name": "fine",
+            "grid": [
+              29,
+              37
+            ],
+            "tile": [
+              5,
+              5
+            ],
+            "num_regions": 1073,
+            "regions_optimized": 1073,
+            "num_tiles": 63,
+            "rounds": 2,
+            "energy_init": 384.3456,
+            "energy_final": 327.3032,
+            "matching_final": 292.3619,
+            "smoothness_final": 34.9412,
+            "round_details": [
+              {
+                "round": 1,
+                "energy_start": 384.3456,
+                "energy_end": 332.159,
+                "energy_reduction": 52.1865,
+                "flips": 960,
+                "tiles_improved": 63
+              },
+              {
+                "round": 2,
+                "energy_start": 332.159,
+                "energy_end": 327.3032,
+                "energy_reduction": 4.8559,
+                "flips": 437,
+                "tiles_improved": 43
+              }
+            ]
+          }
+        ],
+        "metrics_raw": {
+          "method": "v2_qaoa_noisy_raw",
+          "scene_id": "Adirondack",
+          "disp_mae_px": 1.9884,
+          "disp_rmse_px": 5.5794,
+          "bad_1px_pct": 28.12,
+          "bad_2px_pct": 17.12,
+          "bad_3px_pct": 12.18,
+          "bad_4px_pct": 9.44,
+          "non_occ_mae_px": 1.9349,
+          "non_occ_bad2_pct": 16.66,
+          "left_occ_mae_px": 4.4829,
+          "boundary_mae_px": 4.6076,
+          "boundary_bad2_pct": 37.13,
+          "depth_mae_m": 0.058,
+          "depth_rmse_m": 0.1653,
+          "depth_rel_err_pct": 2.32,
+          "valid_pixel_coverage_pct": 100.0,
+          "matching_energy": 135815.91,
+          "smoothness_energy": 5636.94,
+          "total_energy": 141452.85,
+          "mean_energy_per_pixel": 0.395296,
+          "gt_eval_pixels": 355721
+        },
+        "metrics_refined": {
+          "method": "v2_Hybrid_qaoa_noisy",
+          "scene_id": "Adirondack",
+          "disp_mae_px": 1.6725,
+          "disp_rmse_px": 5.4968,
+          "bad_1px_pct": 18.46,
+          "bad_2px_pct": 12.89,
+          "bad_3px_pct": 10.15,
+          "bad_4px_pct": 8.25,
+          "non_occ_mae_px": 1.5974,
+          "non_occ_bad2_pct": 11.84,
+          "left_occ_mae_px": 5.1793,
+          "boundary_mae_px": 4.2269,
+          "boundary_bad2_pct": 29.22,
+          "depth_mae_m": 0.0498,
+          "depth_rmse_m": 0.1634,
+          "depth_rel_err_pct": 1.95,
+          "valid_pixel_coverage_pct": 100.0,
+          "matching_energy": 125366.2,
+          "smoothness_energy": 7522.93,
+          "total_energy": 132889.13,
+          "mean_energy_per_pixel": 0.371365,
+          "gt_eval_pixels": 355721
+        }
+      }
+    }
+  }
+}

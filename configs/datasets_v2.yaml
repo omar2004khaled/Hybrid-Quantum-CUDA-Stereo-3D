@@ -1,0 +1,79 @@
+# Upgraded v2 Selected Stereo Benchmark Suite (4 Visually Diverse Middlebury 2014 Scenes)
+# Screened from 14 real stereo scenes (10 Middlebury 2014 + 4 ETH3D Two-View Stereo).
+#
+# Dataset Source & License:
+#   Middlebury Stereo Evaluation 2014 Dataset (CC BY 4.0 / Academic Research Use)
+#   D. Scharstein, H. Hirschmuller, Y. Kitajima, G. Krathwohl, N. Nesic, X. Wang, P. Westling,
+#   "High-Resolution Stereo Datasets with Subpixel-Accurate Ground Truth," GCPR 2014.
+#   https://vision.middlebury.edu/stereo/data/scenes2014/
+
+target_width: 720
+
+scenes:
+  - id: Motorcycle
+    category: "Vehicle & Mechanical Workshop (v1 Baseline)"
+    dataset: Middlebury2014
+    license: "Middlebury 2014 Academic / CC-BY"
+    variant: perfect
+    dir: data/raw/middlebury2014/Motorcycle-perfect
+    url: https://vision.middlebury.edu/stereo/data/scenes2014/zip/Motorcycle-perfect.zip
+    left: im0.png
+    right: im1.png
+    disp_gt: disp0.pfm
+    calib: calib.txt
+    baseline_unit: mm
+    rationale: "Reproducible v1 baseline; sharpest mechanical geometry (spokes, tank, engine, bench, shelves), 97.2% GT, 2.10x depth span (2.22-4.65 m), CUDA MAE 1.14 px."
+
+  - id: Playtable
+    category: "Multi-Object Indoor Furniture & Toys"
+    dataset: Middlebury2014
+    license: "Middlebury 2014 Academic / CC-BY"
+    variant: perfect
+    dir: data/raw/middlebury2014/Playtable-perfect
+    url: https://vision.middlebury.edu/stereo/data/scenes2014/zip/Playtable-perfect.zip
+    left: im0.png
+    right: im1.png
+    disp_gt: disp0.pfm
+    calib: calib.txt
+    baseline_unit: mm
+    rationale: "Outstanding 3D clarity: white playtable with colorful blocks, two wooden chairs, orange bucket, basket, and shelves; 96.9% GT, 1.93x depth span (1.49-2.88 m), CUDA MAE 0.90 px (3.5 cm depth MAE)."
+
+  - id: Piano
+    category: "Warm Indoor Living Room & Musical Instruments"
+    dataset: Middlebury2014
+    license: "Middlebury 2014 Academic / CC-BY"
+    variant: perfect
+    dir: data/raw/middlebury2014/Piano-perfect
+    url: https://vision.middlebury.edu/stereo/data/scenes2014/zip/Piano-perfect.zip
+    left: im0.png
+    right: im1.png
+    disp_gt: disp0.pfm
+    calib: calib.txt
+    baseline_unit: mm
+    rationale: "Densest, most visually striking indoor 3D reconstruction: upright wooden piano, open sheet music, bench, acoustic guitar, glowing red lamp, side table; 94.2% GT, CUDA MAE 1.47 px."
+
+  - id: Adirondack
+    category: "Iconic Slatted Chair, Fabric, Books & Wall Map"
+    dataset: Middlebury2014
+    license: "Middlebury 2014 Academic / CC-BY"
+    variant: perfect
+    dir: data/raw/middlebury2014/Adirondack-perfect
+    url: https://vision.middlebury.edu/stereo/data/scenes2014/zip/Adirondack-perfect.zip
+    left: im0.png
+    right: im1.png
+    disp_gt: disp0.pfm
+    calib: calib.txt
+    baseline_unit: mm
+    rationale: "Highest GT completeness (99.4%) and tightest epipolar alignment (0.14 px); recognizable chair slats, yellow mug, red blanket, stacked books, plus low-texture surfaces that test MRF/QAOA smoothness."
+
+rectification_validation_scene:
+  id: Motorcycle-imperfect
+  dataset: Middlebury2014
+  variant: imperfect
+  dir: data/raw/middlebury2014/Motorcycle-imperfect
+  url: https://vision.middlebury.edu/stereo/data/scenes2014/zip/Motorcycle-imperfect.zip
+  left: im0.png
+  right: im1.png
+  disp_gt: disp0.pfm
+  calib: calib.txt
+  baseline_unit: mm

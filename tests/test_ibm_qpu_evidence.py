@@ -1,6 +1,7 @@
 """Verification tests for archived IBM Quantum real-QPU execution evidence and security."""
 
 import json
+import re
 from pathlib import Path
 
 
@@ -23,8 +24,16 @@ def test_archived_ibm_qpu_evidence_and_coverage() -> None:
     assert all(j["status"] == "DONE" and j["shots_verified"] for j in audit["jobs"])
 
     # Verify zero secret tokens leaked into any archived IBM hardware JSON log
+    secret_rx = re.compile(r'ApiKey-[0-9a-fA-F-]{8,}|"(?:token|apikey)"\s*:\s*"(?!<REDACTED>)[A-Za-z0-9_-]{20,}"', re.IGNORECASE)
+    local_tok = None
+    qcfg = Path.home() / ".qiskit" / "qiskit-ibm.json"
+    if qcfg.exists():
+        for acct in json.loads(qcfg.read_text(encoding="utf-8")).values():
+            if len(str(acct.get("token", ""))) >= 16:
+                local_tok = str(acct["token"])
+                break
     for jf in (root / "outputs" / "ibm_qpu_logs").rglob("*.json"):
         txt = jf.read_text(encoding="utf-8")
-        assert "token_redacted" in txt or "Nh0y_DJ4y" not in txt
-        assert "odXkHGC" not in txt
-        assert "e747ea0e" not in txt
+        assert not secret_rx.search(txt), f"Secret pattern found in {jf}"
+        if local_tok:
+            assert local_tok not in txt and local_tok[:12] not in txt, f"Local token found in {jf}"

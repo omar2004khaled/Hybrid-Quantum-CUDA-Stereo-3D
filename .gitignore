@@ -25,8 +25,8 @@ cuda/build/*.dll
 data/raw/
 outputs/temp/
 outputs/**/*.npy
-outputs/recon_3d/*.ply
-outputs/recon_3d/*.html
+outputs/**/*.ply
+outputs/**/*.html
 
 # OS & editor
 .DS_Store

@@ -263,30 +263,48 @@ def execute_batch_on_ibm_qpu(
     if "DONE" not in job_status_str.upper():
         raise RuntimeError(f"IBM QPU job {job_id} did not finish DONE (status={job_status_str})")
 
-    # Extract official IBM QPU usage (seconds) & timestamps when available
+    # Extract official IBM QPU usage (seconds), actual RUs, and exact timestamps (wait up to 10s if billing finalizing)
     qpu_usage_s = None
-    try:
-        qpu_usage_s = float(job.usage())
-    except Exception:
-        try:
-            metrics = job.metrics()
-            qpu_usage_s = float(metrics.get("usage", {}).get("quantum_seconds", 0.0))
-        except Exception:
-            qpu_usage_s = None
-
+    actual_ru = None
     job_metrics_safe = {}
+    for _attempt in range(5):
+        try:
+            u_raw = job.usage()
+            if u_raw is not None and float(u_raw) > 0:
+                qpu_usage_s = float(u_raw)
+        except Exception:
+            pass
+        try:
+            jm = job.metrics()
+            if isinstance(jm, dict):
+                u_obj = jm.get("usage") or {}
+                if isinstance(u_obj, dict):
+                    if u_obj.get("qpu_charge_time_seconds"):
+                        qpu_usage_s = float(u_obj["qpu_charge_time_seconds"])
+                    if u_obj.get("value") is not None:
+                        actual_ru = float(u_obj["value"])
+                job_metrics_safe = {
+                    "usage": u_obj,
+                    "timestamps": jm.get("timestamps"),
+                    "qiskit_version": jm.get("qiskit_version"),
+                }
+                if isinstance(u_obj, dict) and u_obj.get("status") == "complete" and qpu_usage_s is not None:
+                    break
+        except Exception:
+            pass
+        time.sleep(2.0)
+
+    # Parse exact hardware active window vs queue wait from IBM server timestamps
+    qpu_active_s = None
+    queue_wait_s = None
+    ts = job_metrics_safe.get("timestamps") or {}
     try:
-        jm = job.metrics()
-        if isinstance(jm, dict):
-            job_metrics_safe = {
-                "usage": jm.get("usage"),
-                "timestamps": jm.get("timestamps"),
-                "executions": jm.get("executions"),
-                "num_circuits": jm.get("num_circuits"),
-                "num_qubits": jm.get("num_qubits"),
-                "qiskit_version": jm.get("qiskit_version"),
-                "estimated_running_time_seconds": jm.get("estimated_running_time_seconds"),
-            }
+        if ts.get("created") and ts.get("running") and ts.get("finished"):
+            t_cr = datetime.fromisoformat(str(ts["created"]).replace("Z", "+00:00"))
+            t_ru = datetime.fromisoformat(str(ts["running"]).replace("Z", "+00:00"))
+            t_fi = datetime.fromisoformat(str(ts["finished"]).replace("Z", "+00:00"))
+            queue_wait_s = round(max(0.0, (t_ru - t_cr).total_seconds()), 3)
+            qpu_active_s = round(max(0.0, (t_fi - t_ru).total_seconds()), 3)
     except Exception:
         pass
 
@@ -350,6 +368,9 @@ def execute_batch_on_ibm_qpu(
         "shots_per_circuit": shots,
         "num_circuits": len(isa_circuits),
         "qpu_usage_seconds": qpu_usage_s,
+        "actual_ru": actual_ru,
+        "qpu_active_window_seconds": qpu_active_s,
+        "queue_wait_seconds": queue_wait_s,
         "wall_roundtrip_ms": round(wall_qpu_ms, 2),
         "transpile_ms": round(transpile_ms, 2),
         "angle_opt_ms": round(angle_opt_ms_tot, 2),
@@ -384,7 +405,11 @@ def execute_batch_on_ibm_qpu(
             "num_circuits": len(isa_circuits),
             "shots": shots,
             "qpu_usage_seconds": qpu_usage_s,
+            "actual_ru": actual_ru,
+            "qpu_active_window_seconds": qpu_active_s,
+            "queue_wait_seconds": queue_wait_s,
             "wall_roundtrip_ms": round(wall_qpu_ms, 2),
+            "transpile_ms": round(transpile_ms, 2),
             "isa_depth_mean": round(float(np.mean([c["isa_depth"] for c in circ_meta])), 1),
             "isa_2q_depth_mean": round(float(np.mean([c["isa_2q_depth"] for c in circ_meta])), 1),
             "isa_2q_gates_mean": round(float(np.mean([c["isa_2q_gates"] for c in circ_meta])), 1),
@@ -417,5 +442,36 @@ def make_ibm_qpu_batch_solver(
             scene_id=scene_id,
             seed=seed,
         )
+
+    return _solve
+
+
+def make_ibm_qpu_batch_solver_v2(
+    backend,
+    scene_id: str,
+    reps: int = 1,
+    shots: int = 1024,
+    optimization_level: int = 3,
+    log_dir: Optional[Path] = None,
+    seed: int = 42,
+):
+    """Factory returning a v2 hierarchical BatchSolverV2 tagged by scale_name."""
+
+    def _solve(batch: list[tuple[OverlappingTile, QUBOProblem]], scale_name: str, round_idx: int, color_idx: int):
+        sols, meta = execute_batch_on_ibm_qpu(
+            backend=backend,
+            batch=batch,
+            round_idx=round_idx,
+            color_idx=color_idx,
+            reps=reps,
+            shots=shots,
+            optimization_level=optimization_level,
+            log_dir=log_dir,
+            scene_id=f"{scene_id}_{scale_name}",
+            seed=seed + (0 if scale_name == "coarse" else 500),
+        )
+        if "ibm_job" in meta:
+            meta["ibm_job"]["scale_name"] = scale_name
+        return sols, meta
 
     return _solve

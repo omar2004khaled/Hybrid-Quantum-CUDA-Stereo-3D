@@ -341,7 +341,7 @@ def run_qaoa_aer(
         solver_name = f"QAOA_NoisySim_p{reps}"
     else:
         sim = AerSimulator(**sim_kwargs)
-        tqc = transpile(qc, sim, optimization_level=1, seed_transpiler=seed)
+        tqc = transpile(qc, basis_gates=["h", "rz", "rx", "rzz", "cx", "cz"], optimization_level=1, seed_transpiler=seed)
         solver_name = f"QAOA_IdealSim_p{reps}"
 
     t0 = time.perf_counter()
