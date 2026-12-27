@@ -1,22 +1,24 @@
-\chapter{Experimental Setup}
+\section{Experimental Setup}
 \label{ch:experimental_setup}
 
-\section{Middlebury 2014 Dataset Selection and Scene Characteristics}
-
-To evaluate stereo matching and 3D reconstruction under realistic lighting, occlusions, fine geometric structures, and subpixel structured-light ground truth, we screened 14 real scenes across Middlebury~2014~\cite{Scharstein2014} and ETH3D~\cite{Schops2017} and selected four visually diverse Middlebury~2014 \texttt{perfect}-calibration pairs (Figure~\ref{fig:dataset_overview} and Table~\ref{tab:dataset_specs}). Original dataset imagery and calibration files are preserved unmodified under \texttt{data/raw/middlebury2014/} and attributed strictly under the Middlebury~2014 CC-BY~4.0 / academic research license~\cite{Scharstein2014}.
+\begin{itemize}
+  \item \textbf{Dataset Suite:} Four calibrated Middlebury~2014 scenes selected after screening 14 scenes (Figure~\ref{fig:dataset_overview}, Table~\ref{tab:dataset_specs}); raw archives remain excluded from git under Middlebury CC-BY~4.0 terms.
+  \item \textbf{IBM Hardware Protocol:} 12 batched \texttt{SamplerV2} jobs/scene on real \texttt{ibm\_kingston} (138 $\times$ 25q circuits, 1,024 shots, XY4 DD; 58/58 total \texttt{DONE} jobs = 4.638904~RUs billed, 53.61\% quota preserved); credentials stay outside the repo (\nolinkurl{~/.qiskit/qiskit-ibm.json}).
+  \item \textbf{Six Methods \& Statistical Rigor:} CPU \texttt{StereoSGBM}, CUDA 8-Dir SGM, Hybrid SA (20$\times$180), Ideal QAOA (MPS $\chi=12$), Noisy QAOA (\texttt{FakeKingston}), and Live \texttt{ibm\_kingston} QPU—evaluated on identical finite GT masks ($d_{\text{gt}}\in(0,80)$, base seed \texttt{42}), with multi-seed 95\% CIs and paired Wilcoxon tests over $1{,}335\text{--}1{,}395$ independent $16\times 16$ spatial blocks/scene ($\alpha=0.05$).
+\end{itemize}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig_dataset_overview.png}
-  \caption{Selected Middlebury~2014 stereo benchmark suite at working resolution ($W=720$, $D=80$). Top row: calibrated left RGB images with ground-truth density and verified epipolar alignment ($|\Delta y| \le 0.142\text{ px}$). Bottom row: calibrated ground-truth metric depth maps (meters).}
+  \caption{Selected Middlebury~2014 scenes ($W=720, D=80$): calibrated left RGB images with GT density and epipolar alignment ($|\Delta y|\le 0.142\text{ px}$, top) and ground-truth metric depth maps (bottom).}
   \label{fig:dataset_overview}
 \end{figure}
 
 \begin{table}[htbp]
 \centering
-\caption[Middlebury 2014 Stereo Scene Specifications]{Geometric, calibration, and ground-truth specifications of the four selected Middlebury~2014 stereo scenes (all evaluated at $W=720$, $D=80$).}
+\caption{Calibration, resolution, and ground-truth specs for all four Middlebury~2014 scenes ($W=720, D=80$).}
 \label{tab:dataset_specs}
-\footnotesize
+\scriptsize
 \setlength{\tabcolsep}{4.5pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lrrrrrrr@{}}
@@ -31,55 +33,21 @@ To evaluate stereo matching and 3D reconstruction under realistic lighting, occl
 \end{tabular}}
 \end{table}
 
-Each scene challenges distinct aspects of stereo reconstruction:
-\begin{itemize}
-  \item \textbf{Motorcycle} (preserved v1 baseline): Sharp mechanical geometry (wheel spokes, red fuel tank, engine pipes, garage shelving) spanning a 2.2$\times$ depth range ($2.17\text{--}4.81\text{ m}$).
-  \item \textbf{Piano}: Rich indoor composition featuring an upright piano, open sheet music, wooden bench, acoustic guitar, glowing lamp, and large low-texture background walls testing MRF smoothness.
-  \item \textbf{Adirondack}: Highest ground-truth completeness (99.4\%) and tightest epipolar alignment ($0.057\text{ px}$ median $|\Delta y|$), combining fine slatted chair woodwork, stacked books, a yellow mug, knitted fabric, and a wall map.
-  \item \textbf{Playtable}: Complex multi-object tabletop geometry (white playtable, toy blocks, wooden chairs, basket, plush shelves) with extreme close-range disparities ($\sim 70\text{ px}$) along the left border that stress-test occlusion handling.
-\end{itemize}
-
-\section{Hardware and Software Environment}
-
-Table~\ref{tab:env_specs} documents the exact local workstation, software stack, and remote IBM Quantum processor used throughout all experiments and independent audits.
-
 \begin{table}[htbp]
 \centering
 \caption{Verified hardware, software, and IBM Quantum execution environment.}
 \label{tab:env_specs}
-\footnotesize
-\begin{tabular}{@{}L{4.2cm} L{9.8cm}@{}}
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}L{3.6cm} L{10.8cm}@{}}
 \toprule
 \textbf{Component} & \textbf{Verified Specification / Version} \\
 \midrule
-Operating System & Windows 11 Pro 64-bit (\texttt{Windows-11-10.0.26300-SP0}) \\
-Host CPU & Intel Core i7-12700H (14 cores / 20 threads), 31.69~GiB RAM \\
-GPU / CUDA Architecture & NVIDIA GeForce RTX~3060 Laptop GPU (6,143.5~MiB VRAM, \texttt{sm\_86}) \\
-CUDA Compiler Toolchain & \texttt{nvcc 13.5.79} + MSVC~2022 (\texttt{cl.exe 14.44}) \\
-Python Environment & Isolated \texttt{.venv}, Python \texttt{3.13.5} \\
+OS / CPU / RAM & Windows 11 Pro 64-bit, Intel Core i7-12700H (14C/20T), 31.69~GiB RAM \\
+GPU / CUDA Toolchain & NVIDIA GeForce RTX~3060 Laptop GPU (6,143.5~MiB, \texttt{sm\_86}), \texttt{nvcc 13.5.79} + MSVC~2022 \\
+Python / Vision / 3D & Python \texttt{3.13.5}, \texttt{opencv 5.0.0}, \texttt{open3d 0.20.0}, \texttt{numpy 2.5.5}, \texttt{scipy 1.18.1}, \texttt{skimage 0.26.0}, \texttt{pytest 9.1.1} \\
 Quantum Stack & \texttt{qiskit 2.6.3}, \texttt{qiskit-aer 0.18.4}, \texttt{qiskit-ibm-runtime 0.53.0} \\
-Vision, Math \& 3D Stack & \texttt{opencv-python 5.0.0}, \texttt{open3d 0.20.0}, \texttt{numpy 2.5.5}, \texttt{scipy 1.18.1}, \texttt{scikit-image 0.26.0}, \texttt{pytest 9.1.1} \\
-Real Quantum Processor & IBM Quantum \texttt{ibm\_kingston} (156-qubit Heron~rev~2, \texttt{simulator=False}, 352 heavy-hex edges, native ISA \texttt{\{cz, delay, id, if\_else, measure, reset, rz, sx, x, xslow\}}, Open Plan \texttt{open-instance}) \\
+Real IBM QPU & \texttt{ibm\_kingston} (156q Heron~rev~2, \texttt{simulator=False}, 352 heavy-hex edges, native \texttt{cz/rz/sx/x/delay}, Open Plan) \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
-
-\section{IBM Quantum Execution Configuration and Quota Discipline}
-
-All quantum hardware experiments ran through Qiskit Runtime \texttt{SamplerV2} on \texttt{ibm\_kingston} using credentials stored strictly outside the repository in \texttt{\textasciitilde/.qiskit/qiskit-ibm.json} (verified zero credential leaks). Every hardware campaign followed a strict preflight and budget-protection workflow: (1) local exact small-patch verification, (2) Ideal and Heron-noisy Aer validation, (3) single-circuit hardware probe (9q in v1, 25q in v2), and (4) full-scene 4-color batched submission guarded by an automated \texttt{--reserve-ru} cutoff.
-
-In the upgraded v2 formulation (\nolinkurl{F8_Hier_221to1073_25q_Huber}, \nolinkurl{configs/experiments_v2.yaml}), every scene submitted exactly \textbf{12 batched jobs} (4 coarse batches totaling 12 $\times$ 25q circuits + 4 Fine Round-1 batches totaling 63 $\times$ 25q circuits + 4 Fine Round-2 batches totaling 63 $\times$ 25q circuits = \textbf{138 circuits} and \textbf{141,312 shots} per scene at 1,024 shots/circuit) with \texttt{XY4} dynamical decoupling enabled. Across both preserved v1 ($1$ probe + $8$ \textit{Motorcycle} jobs) and upgraded v2 ($1$ probe + $48$ multi-scene jobs), all \textbf{58/58 jobs} completed (\texttt{DONE}), consuming exactly \textbf{4.638904~RUs} (314.0~s billed QPU time) out of the 10.0~RU monthly Open Plan allowance and leaving \textbf{5.361096~RUs (53.61\%)} untouched.
-
-\section{Baseline Methods, Metrics, and Statistical Protocol}
-
-To enable both a \emph{practical end-to-end comparison} and a \emph{strictly controlled same-QUBO comparison}, every scene is evaluated across six primary pipelines under identical ground-truth masks ($d_{\text{gt}} \in (0, D_{\max})$ and finite):
-\begin{enumerate}
-  \item \textbf{CPU \texttt{StereoSGBM}:} OpenCV 3-way \texttt{StereoSGBM} (block size $5$, uniqueness $10$, \nolinkurl{disp12_max_diff=2}) + background occlusion fill.
-  \item \textbf{CUDA AD-Census SGM:} Our native GPU 8-direction SGM baseline (Chapter~\ref{ch:cuda_implementation}).
-  \item \textbf{Hybrid Classical SA:} Multi-start Simulated Annealing (20 reads $\times$ 180 sweeps) solving the exact same 138 v2 QUBOs and using identical post-refinement.
-  \item \textbf{Hybrid Ideal QAOA Sim:} Noiseless Qiskit Aer matrix-product-state simulation (\texttt{mps\_bond\_dim=12}) solving the exact same 138 QUBOs.
-  \item \textbf{Hybrid Noisy QAOA Sim:} Qiskit Aer with calibrated \texttt{FakeKingston} Heron noise model solving the exact same 138 QUBOs.
-  \item \textbf{Hybrid Real IBM QPU:} Live \texttt{ibm\_kingston} execution solving the exact same 138 QUBOs (1,024 shots/circuit).
-\end{enumerate}
-
-\paragraph{Evaluation Metrics and Seeds:} Disparity quality is quantified by MAE (px), RMSE (px), Bad-1px / Bad-2px / Bad-3px error rates (\%), Non-Occluded MAE, Left-Occluded MAE ($x < d_{\text{gt}}$), Depth-Discontinuity Boundary MAE ($|\nabla d_{\text{gt}}| > 2\text{ px}$), and Metric Depth MAE (m). Optimization quality tracks Fine MRF energy $E_{\text{MRF}}$, hardware vs. exact analytical $p=1$ expectation error, and 100\% feasibility rate. 3D geometric accuracy against ground-truth point clouds reports Accuracy, Completeness, Chamfer $L_1$ / $L_2$ distance (mm), F-score at 10/20/50~mm thresholds, and mesh topology (manifoldness, degenerate triangles, bridging triangles $>10\text{ cm}$). All single-run v2 configurations used deterministic base seed \texttt{42}; our independent audit additionally ran multi-seed trials ($N=10$ SA, $N=10$ Ideal-512, $N=5$ equal-shot Ideal-1024, $N=3$ Noisy-256, $N=1$ equal-shot Noisy-1024) and paired Wilcoxon signed-rank and $t$-tests over $1{,}335\text{--}1{,}395$ non-overlapping $16\times 16$ spatial blocks per scene ($\alpha = 0.05$) to eliminate pixel autocorrelation bias.

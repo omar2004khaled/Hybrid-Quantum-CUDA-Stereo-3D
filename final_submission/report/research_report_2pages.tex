@@ -1,0 +1,239 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,top=0.38in,bottom=0.38in,left=0.42in,right=0.42in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage[colorlinks=true,urlcolor=Navy,linkcolor=Navy]{hyperref}
+
+\definecolor{Navy}{HTML}{162B4D}
+\definecolor{Teal}{HTML}{1B6B63}
+\definecolor{Slate}{HTML}{334155}
+\definecolor{RuleGray}{HTML}{CBD5E1}
+\definecolor{BoxBg}{HTML}{F8FAFC}
+\definecolor{WarnBg}{HTML}{FFFBEB}
+\definecolor{WarnBorder}{HTML}{D97706}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1.5pt}
+\setlist[itemize]{topsep=1pt,itemsep=1pt,parsep=0pt,leftmargin=1.0em}
+
+\newcommand{\colsec}[1]{%
+  \vspace{3pt}%
+  {\fontsize{7.8}{9.0}\selectfont\bfseries\color{Navy}\MakeUppercase{#1}}\par
+  \vspace{0.6pt}{\color{Teal}\hrule height 0.75pt}\vspace{2pt}%
+}
+
+\begin{document}
+\fontsize{7.8}{9.1}\selectfont
+
+% ==============================================================================
+% PAGE 1 — ARCHITECTURE, CUDA ENGINE & FULL QUANTUM QAOA FORMULATION
+% ==============================================================================
+\begin{tcolorbox}[
+  colback=Navy, colframe=Navy, arc=2pt, boxrule=0pt,
+  left=8pt, right=8pt, top=5pt, bottom=5pt
+]
+  \begin{minipage}[c]{0.72\textwidth}
+    \raggedright
+    {\fontsize{6.4}{7.5}\selectfont\bfseries\color{Teal!35!white}ALEXANDRIA UNIVERSITY \;$\cdot$\; FACULTY OF ENGINEERING \;$\cdot$\; COMPUTER \& SYSTEMS ENGINEERING}\\[2pt]
+    {\fontsize{12.8}{14.5}\selectfont\bfseries\color{white}Hybrid Quantum--CUDA Stereo 3D Reconstruction}\\[1pt]
+    {\fontsize{7.3}{8.6}\selectfont\itshape\color{RuleGray}Two-Page Technical Report --- Gate-Based IBM Quantum QAOA (ibm\_kingston) \& Native CUDA GPU Acceleration}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.27\textwidth}
+    \raggedleft
+    {\footnotesize\bfseries\color{white}Omar Khaled Hussein}\\[1pt]
+    {\scriptsize\color{Teal!35!white}Student ID: \textbf{22010962}}\\[1pt]
+    {\fontsize{6.3}{7.5}\selectfont\color{RuleGray}4 Middlebury Scenes \;|\; 58 QPU Jobs}
+  \end{minipage}
+\end{tcolorbox}
+
+\vspace{1.5pt}
+\begin{tcolorbox}[
+  colback=BoxBg, colframe=Navy, boxrule=0.4pt, leftrule=2.2pt, arc=1.5pt,
+  left=5.5pt, right=5.5pt, top=2.5pt, bottom=2.5pt
+]
+  {\fontsize{7.5}{8.8}\selectfont
+  \textbf{\color{Navy}Abstract---}We design, implement, and audit a heterogeneous \textbf{CPU + NVIDIA CUDA + IBM Quantum} stereo 3D reconstruction pipeline across four calibrated Middlebury~2014 scenes ($W{=}720, D{=}80$). Nine native \texttt{sm\_86} CUDA kernels accelerate AD-Census matching costs by \textbf{86--99$\times$ wall} (\textbf{330--376$\times$ kernel}) and solve dense 8-direction SGM in \textbf{77.4--77.9~ms}. To our knowledge, this is the \textbf{first work using gate-based QAOA on live IBM Quantum hardware} (\textbf{\texttt{ibm\_kingston}}, 156q) to accept/reject \textbf{Binary Fusion-Move} disparity proposals across full stereo scenes ($221{\to}1{,}073$ regions; 4-color 25q tiles; \textbf{58/58 \texttt{DONE} jobs}, 591,360 shots, 100\% feasible, 4.6389~RUs). Controlled ablation proves live QPU decisions cut MAE by \textbf{$-0.27$ to $-1.06\text{ px}$} and beat CPU \texttt{StereoSGBM} on 3/4 scenes in 3D geometry, while statistical testing honestly confirms \textbf{no quantum advantage}: Real QPU ties Classical SA ($p{=}0.17\text{--}0.98$) and dense CUDA SGM remains both best and ${>}2{,}200\times$ faster.}
+\end{tcolorbox}
+
+\vspace{1pt}
+\begin{center}
+  \includegraphics[width=0.66\textwidth]{figures/fig_architecture.png}\\[-2pt]
+  {\fontsize{6.8}{7.8}\selectfont\color{Slate}\textbf{\color{Navy}Fig.~1.} Three-tier architecture: CPU preprocessing/meshing, Native CUDA cost computation (CUDA SGM isolated to Baseline~B), and live 156q \texttt{ibm\_kingston} QAOA solving 138 overlapping 25q tiles/scene (100\% superpixel graph coverage).}
+\end{center}
+\vspace{-2pt}
+
+% TWO BALANCED COLUMNS ON PAGE 1
+\noindent{\fontsize{7.3}{8.4}\selectfont
+\begin{minipage}[t]{0.486\textwidth}
+  \colsec{1. Stereo MRF Objective \& 3D Triangulation}
+  Rectified stereo ($|\Delta y|\le 0.14\text{ px}$) triangulates metric 3D coordinates from disparity $d(x,y)=x_L-x_R$ by minimizing an LRC-weighted Markov Random Field (MRF):
+  \vspace{-4pt}
+  \begin{align*}
+    Z &= \frac{B f_x}{d + d_{\text{offs}}},\quad X = \frac{(x{-}c_{x0})Z}{f_x},\quad Y = \frac{(y{-}c_{y0})Z}{f_y},\\[-2pt]
+    E(D) &= \sum_{r=0}^{N_R-1} u_r \bar{C}_r(D_r) + \lambda_{\text{reg}}\!\!\sum_{(r,s)\in\mathcal{E}_4}\!\! w_{rs}\,\rho_{\text{H}}(D_r - D_s),
+  \end{align*}
+  \vspace{-10pt}
+
+  where $u_r = \operatorname{clip}(0.15 + 0.85\,\bar{m}_{\text{LRC},r}, 0.15, 1.0)$ downweights occluded regions via local Left-Right Consistency ($|d_L(x){-}d_R(x{-}d_L)|\le 2$), $w_{rs}=\exp({-}\|\bar{\mathbf{I}}_r{-}\bar{\mathbf{I}}_s\|_2/25)$ preserves silhouettes, and Truncated Huber $\rho_{\text{H}}(\Delta)$ ($\delta{=}2, \tau_s{=}10, \lambda_{\text{reg}}{=}0.065$) smooths slanted planes without blurring depth jumps.
+
+  \colsec{2. Native CUDA GPU Engine (RTX 3060, sm\_86)}
+  Implemented in 1,065 lines of native CUDA C++ (\texttt{nvcc 13.5}, 6~GB VRAM):
+  \begin{itemize}
+    \item \textbf{9 Custom Kernels:} Grayscale/Sobel$_x$, 62-bit $9{\times}7$ Census in \texttt{uint64\_t} (1-instruction \texttt{\_\_popcll}), dual-view AD-Census + separable bilateral, \textbf{isolated} 8-dir SGM DP (128 threads + 1~KiB shared-memory reductions), GPU \texttt{atomicAdd} region aggregation, $\pm 4\text{ px}$ narrow-band refine, and 3D back-projection.
+    \item \textbf{Parity \& GPU Telemetry:} Matches pure-CPU AD-Census to $3.5{\times}10^{-8}\text{--}1.1{\times}10^{-7}$ mean diff ($\sim 28\text{M}$ entries/scene); sustained NVML burst measured \textbf{82.7\% mean / 87.0\% peak SM utilization} at 226--348~MiB VRAM ($<6\%$).
+    \item \textbf{Synchronized Speedup (10 reps):} Identical AD-Census achieves \textbf{86.0--99.0$\times$ wall} (incl. PCIe) and \textbf{330--376$\times$ kernel} speedup. Full CUDA 8-dir SGM finishes in \textbf{77.4--77.9~ms median wall} (\textbf{6.27--6.74$\times$ med} vs. CPU \texttt{StereoSGBM}'s 493--520~ms) with 23\%--43\% lower MAE.
+  \end{itemize}
+
+  \vspace{1pt}
+  \begin{center}
+    \includegraphics[width=0.96\textwidth]{figures/fig_qaoa_circuit_and_heron.png}\\[-2pt]
+    {\fontsize{6.6}{7.5}\selectfont\color{Slate}\textbf{\color{Navy}Fig.~2.} Logical $p{=}1$ QAOA circuit (left) and \texttt{FakeKingston} Heron~R2 scaling frontier selecting $5{\times}5$ (25q, $p{=}1$) over 49--56q and $p{=}2$.}
+  \end{center}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.486\textwidth}
+  \colsec{3. Quantum QUBO $\to$ Ising $\to$ QAOA Formulation}
+  \begin{itemize}
+    \item \textbf{Novelty \& Zero-Penalty Binary Fusion-Move:} Prior quantum stereo work relied on D-Wave annealers with penalty-heavy one-hot encodings on tiny patches (on $2{\times}2$, One-Hot $K{=}3$ needs 12q/86 2Q gates and loses \textbf{82.7\% of shots} under Heron noise). \textbf{To our knowledge, no prior work applies gate-based QAOA on live IBM Quantum hardware to accept/reject Binary Fusion-Move disparity proposals} across full stereo scenes: assigning \textbf{1 qubit/superpixel} $x_r{\in}\{0,1\}$ for $D_r(x_r)=(1{-}x_r)d_r^{(0)} + x_r d_r^{(1)}$ gives \textbf{100.0\% feasible bitstrings} (4q/8 2Q gates; Table~1).
+    \item \textbf{Exact Tile QUBO \& Ising Hamiltonian:} For overlapping $5{\times}5$ (25q, stride~4) tiles $T$ with $E_{ab}{=}\lambda_{\text{reg}}w_{ij}\rho_{\text{H}}(d_i^{(a)}{-}d_j^{(b)})$ and exterior boundary fields $\mathcal{N}_{\text{ext}}$:
+  \end{itemize}
+  \vspace{-5pt}
+  \begin{align*}
+    Q_{ij} &= E_{11}{-}E_{10}{-}E_{01}{+}E_{00}\;\;(\text{70--78\% non-submodular}),\\[-2pt]
+    q_i &= u_i[\bar{C}_i(d_i^{(1)}){-}\bar{C}_i(d_i^{(0)})] + \!\!\sum_{j\in\mathcal{N}_T(i)}\!\!(E_{10}^{(ij)}{-}E_{00}^{(ij)}) + \Delta q_i^{\text{ext}},\\[-2pt]
+    x_i &= \tfrac{1-Z_i}{2} \;\Longrightarrow\; H_C = E_0 I + \sum_i h_i Z_i + \sum_{(i,j)} J_{ij} Z_i Z_j,\\[-2pt]
+    |\gamma^*,\beta^*\rangle &= e^{-i\beta^*\sum X_i}\,e^{-i\gamma^* \tilde{H}_C}\,|{+}\rangle^{\otimes 25}.
+  \end{align*}
+  \vspace{-9pt}
+  \begin{itemize}
+    \item \textbf{Closed-Form Analytical $p{=}1$ Angles:} Optimal $(\gamma^*,\beta^*)$ are solved classically in milliseconds via Ozaeta's $O(|\mathcal{E}|)$ formula, eliminating slow cloud variational loops (verified to $2.7{\times}10^{-15}$ QUBO--Ising and $4.4{\times}10^{-15}$ vs. Statevector).
+    \item \textbf{Two-Scale Hierarchy (v1 $\to$ v2):} Coarse $13{\times}17{=}221$ SLIC superpixels (12 tiles, 1 rnd) feed Fine $29{\times}37{=}1{,}073$ superpixels (4.86$\times$ finer; 63 tiles $\times$ 2 rnds: detail fusion + neighbor consensus). 4-color parity batching packs all \textbf{138 circuits/scene} into just \textbf{12 \texttt{SamplerV2} jobs}. Identical slanted planes + $\pm 4\text{ px}$ CUDA polish follow every hybrid solver.
+    \item \textbf{Live \texttt{ibm\_kingston} Execution (156q Heron R2):} Scaling study (Fig.~2) chose $5{\times}5$ (25q, $p{=}1$; 88.2\% noisy retention vs. 21\% at 56q and $-192\%$ at 36q/$p{=}2$). All \textbf{58/58 jobs} (\textbf{578/578 PUBs}, \textbf{591,360 shots}, XY4 DD, mean ISA 2Q depth 12.1--16.2, \texttt{simulator=False}) matched IBM Cloud bit-for-bit (\textbf{4.6389~RUs} billed, 53.6\% free quota preserved; $\Delta E_{\text{hw}}{=}{+}0.077$ vs. theory).
+  \end{itemize}
+
+  \vspace{2pt}
+  {\raggedright\fontsize{6.7}{7.6}\selectfont
+  \textbf{\color{Navy}Table~1.} Encoding verification on real $2{\times}2$ \textit{Motorcycle} patch (\texttt{FakeKingston} noise).\par}
+  \vspace{1.5pt}
+  \resizebox{\columnwidth}{!}{%
+  \begin{tabular}{@{}lrrrr@{}}
+  \toprule
+  \textbf{Encoding} & \textbf{Qubits} & \textbf{ZZ Edges} & \textbf{2Q Gates} & \textbf{Feasible Shots} \\
+  \midrule
+  One-Hot ($K{=}3$, penalty $\alpha$) & 12 & 48 & 86 & 17.3\% (82.7\% invalid) \\
+  \textbf{Binary Fusion-Move (Ours)} & \textbf{4} & \textbf{4} & \textbf{8} & \textbf{100.0\% (0\% invalid)} \\
+  \bottomrule
+  \end{tabular}}
+\end{minipage}}
+
+% ==============================================================================
+% PAGE 2 — RESULTS TABLE, ABLATION/RUNTIME PLOTS, 3D RENDERS & CONCLUSION
+% ==============================================================================
+\newpage
+
+\colsec{4. Verified Four-Scene Disparity, 3D Geometry \& Statistical Results (Middlebury 2014, W=720, D=80)}
+\vspace{-2pt}
+\begin{center}
+\fontsize{7.2}{8.4}\selectfont
+\setlength{\tabcolsep}{3.4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l rrrrrr | ccc | l@{}}
+\toprule
+\multirow{2}{*}{\textbf{Scene (GT\%)}} & \multicolumn{6}{c|}{\textbf{Disparity MAE (px, lower better; 0.000000 audit delta)}} & \multicolumn{3}{c|}{\textbf{3D Chamfer $L_1$ / F@50mm}} & \multirow{2}{*}{\textbf{Paired Wilcoxon QPU vs. SA / CPU}} \\
+\cmidrule(lr){2-7}\cmidrule(lr){8-10}
+ & \textbf{CPU} & \textbf{CUDA} & \textbf{SA} & \textbf{Ideal} & \textbf{Noisy} & \textbf{Real QPU} & \textbf{CPU} & \textbf{CUDA} & \textbf{Real QPU} & \\
+\midrule
+\textbf{Motorcycle} (97.2\%) & 1.939 & \textbf{1.136} & 1.901 & 1.839 & 1.894 & \underline{1.892} & 15.7mm/94.7\% & \textbf{10.5mm/97.6\%} & \underline{12.6mm/95.5\%} & SA: $p{=}0.979$ (NS); $-38.5\%$ vs v1 \\
+\textbf{Piano} (94.2\%)      & 1.906 & \textbf{1.475} & 1.569 & 1.565 & 1.572 & \underline{1.561} & 31.4mm/80.3\% & \textbf{28.7mm/83.2\%} & \underline{29.6mm/80.7\%} & SA: $p{=}0.215$ (NS); beats CPU $p{=}10^{-16}$ \\
+\textbf{Adirondack} (99.4\%) & 2.643 & \textbf{1.513} & 1.637 & 1.633 & 1.673 & \underline{1.615} & 17.8mm/93.4\% & \textbf{8.0mm/98.2\%}  & \underline{10.2mm/96.4\%} & SA: $p{=}0.304$ (NS); beats CPU $p{=}10^{-32}$ \\
+\textbf{Playtable} (96.9\%)  & 1.487 & \textbf{0.899} & 2.641 & 2.424 & 2.549 & 2.620             & 15.7mm/92.5\% & \textbf{9.2mm/96.9\%}  & 31.4mm/87.4\%             & SA: $p{=}0.169$ (NS); left-occ trap \\
+\bottomrule
+\end{tabular}}
+\end{center}
+\vspace{-2pt}
+
+\begin{center}
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_ablation_and_stats.png}\\[-1pt]
+    {\fontsize{6.8}{7.8}\selectfont\color{Slate}\textbf{\color{Navy}Fig.~3.} Controlled A--G ablation (live QPU drives $-0.27$ to $-1.06\text{ px}$ MRF gain under identical refinement) \& multi-seed 95\% CIs confirming QPU--SA parity.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_runtime_and_ru_budget.png}\\[-1pt]
+    {\fontsize{6.8}{7.8}\selectfont\color{Slate}\textbf{\color{Navy}Fig.~4.} 12-stage log runtime (0.078~s CUDA vs. 14.0~s SA vs. 170--233~s cloud QPU / 70~s billed) \& verified 58-job IBM RU budget (4.639 / 10~RUs).}
+  \end{minipage}
+\end{center}
+
+\vspace{-1pt}
+\colsec{5. Calibrated Dense RGB 3D Reconstructions from Live ibm\_kingston Bitstrings}
+\vspace{-2pt}
+\begin{center}
+  \begin{minipage}[t]{0.324\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Adirondack_v2_IBM_QPU_4views.png}\\[-2pt]
+    {\fontsize{6.7}{7.6}\selectfont\color{Navy}\textbf{Adirondack} (322k pts, 4.4mm med, 96.4\% F@50)}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.324\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Motorcycle_v2_IBM_QPU_4views.png}\\[-2pt]
+    {\fontsize{6.7}{7.6}\selectfont\color{Navy}\textbf{Motorcycle} (305k pts, 5.6mm med, 95.5\% F@50)}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.324\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/Piano_v2_IBM_QPU_4views.png}\\[-2pt]
+    {\fontsize{6.7}{7.6}\selectfont\color{Navy}\textbf{Piano} (320k pts, 6.7mm med, 80.7\% F@50)}
+  \end{minipage}
+\end{center}
+\vspace{-4pt}
+\begin{center}
+  \includegraphics[width=0.84\textwidth]{figures/fig_playtable_diagnosis.png}\\[-1pt]
+  {\fontsize{6.8}{7.8}\selectfont\color{Slate}\textbf{\color{Navy}Fig.~5.} Top: 4-angle live \texttt{ibm\_kingston} 3D point clouds (all 16 edge-gated meshes: 589k--660k tris, \textbf{0 bridging tris $>10\text{ cm}$}, 100\% edge-manifold). Bottom: \textit{Playtable} root cause---4.3\% left-occluded pixels ($x{<}d_{\text{gt}}$) cause 30.9\% of error while interior $x{\ge}130$ scores 1.55~px; a local directional R$\to$L proposal cuts Ideal QAOA to 1.56~px (Left-Occ $-82.4\%$, 0~RU).}
+\end{center}
+\vspace{0pt}
+
+% TWO BALANCED COLUMNS AT BOTTOM OF PAGE 2
+\noindent
+\begin{minipage}[t]{0.486\textwidth}
+  \colsec{6. Controlled Ablation \& Key Findings}
+  \begin{itemize}
+    \item \textbf{Real QPU Genuinely Optimizes Stereo:} Bit-for-bit replay of archived \texttt{ibm\_kingston} counts ($0.0\text{ px}$ diff) proves QPU reduces refined MAE by \textbf{$-0.435\text{ px}$ (\textit{Moto}), $-1.045\text{ px}$ (\textit{Piano}), $-1.063\text{ px}$ (\textit{Adir}), and $-0.267\text{ px}$ (\textit{Play})} over Fine No-MRF---delivering \textbf{3.2--3.5$\times$ larger gain} than slanted planes + $\pm 4\text{ px}$ CUDA polish combined on \textit{Piano}/\textit{Adirondack} (76.6--85.7\% beneficial flips).
+    \item \textbf{v1 $\to$ v2 Breakthrough:} Scaling $221{\to}1{,}073$ regions cut live QPU \textit{Motorcycle} MAE by \textbf{38.5\%} ($3.076{\to}1.892\text{ px}$), beating CPU \texttt{StereoSGBM} on 3/4 scenes in disparity and 3D Chamfer/F-score (and best Depth MAE on \textit{Piano}: 0.0647~m).
+    \item \textbf{Hardware Fidelity \& 3D Quality:} Live QPU lies strictly inside equal-shot (1,024sh) Ideal QAOA's 95\% CI on 4/4 scenes; Native CUDA leads all 4 scenes in 3D, while Real QPU ranks \textbf{\#2 overall} ($4.4\text{--}6.7\text{ mm}$ median 3D accuracy, crisp silhouettes, zero bridging triangles $>10\text{ cm}$).
+  \end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.486\textwidth}
+  \colsec{7. Honest Limitations, Conclusion \& Future Work}
+  \begin{tcolorbox}[
+    colback=WarnBg, colframe=WarnBorder, boxrule=0.4pt, leftrule=2.0pt, arc=1.5pt,
+    left=5pt, right=5pt, top=2.5pt, bottom=2.5pt
+  ]
+    \fontsize{7.3}{8.4}\selectfont
+    \textbf{\color{WarnBorder}Scientific Verdict (No Quantum Advantage):} Paired $16{\times}16$ block Wilcoxon tests confirm Real QPU and deterministic Classical SA are statistically tied ($p{=}0.169\text{--}0.979$, median $\Delta{=}0.000\text{ px}$), while dense pixel-level CUDA SGM remains both significantly more accurate ($p{\le}2.2{\times}10^{-4}$) and ${>}2{,}200\times$ faster in wall time (0.078~s vs. 170--233~s cloud QPU / 70~s billed QPU).
+  \end{tcolorbox}
+  \begin{itemize}
+    \item \textbf{Core NISQ Limits:} Superpixel ceiling (1,073 regions $\approx 325\text{ px}$ each vs. 350k pixel CUDA); heavy-hex SWAP overhead capping fidelity at $\le 36\text{q}, p{=}1$; cloud queue/API latency; \textit{Playtable} left-border occlusion trap (fixed locally at 0~RU).
+    \item \textbf{Future Work:} Spatial qubit multiplexing (4--5 disjoint 25q tiles/shot $\Rightarrow$ 4--5$\times$ RU cut), confidence-targeted occlusion patches, directional R$\to$L proposals + coordinate descent, $p{\ge}2$ warm-start QAOA + M3 mitigation on denser couplers, and co-located GPU--QPU runtimes.
+  \end{itemize}
+\end{minipage}
+
+\vspace{4pt}
+\begin{tcolorbox}[
+  colback=BoxBg, colframe=RuleGray, boxrule=0.45pt, leftrule=2.0pt, colframe=Navy, arc=1.5pt,
+  left=5.5pt, right=5.5pt, top=2.8pt, bottom=2.8pt
+]
+  {\fontsize{7.0}{8.1}\selectfont\color{Slate}
+  \textbf{\color{Navy}Authorship \& AI-Assistance Disclosure:} Motivated by the stereo vision problem from our Computer Vision course, I formulated the research idea, designed the architecture, and wrote core components of the stereo and integration codebase myself. AI tools served as a co-development assistant for auxiliary modules, debugging, and optimization---enabling a full multi-scene CPU--CUDA--IBM Quantum 3D system rather than a small prototype---while I directed all technical decisions, reviewed all code, executed live QPU runs, and validated every result. \textit{Full 16-page report, slides, code \& 58 IBM job logs:} \href{https://github.com/omar2004khaled/Hybrid-Quantum-CUDA-Stereo-3D}{\texttt{https://github.com/omar2004khaled/Hybrid-Quantum-CUDA-Stereo-3D}}}
+\end{tcolorbox}
+
+\end{document}

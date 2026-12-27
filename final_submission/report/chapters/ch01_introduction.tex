@@ -1,71 +1,19 @@
-\chapter{Introduction}
+\section{Introduction}
 \label{ch:introduction}
 
-\section{Stereo Vision and Three-Dimensional Reconstruction}
-
-Recovering dense three-dimensional (3D) scene geometry from two-dimensional (2D) images is one of the foundational tasks of computer vision, robotics, autonomous navigation, industrial inspection, and digital preservation~\cite{Hartley2004,Scharstein2002}. In passive two-view binocular stereo, a pair of calibrated cameras separated by a known horizontal baseline $B$ observes the same static scene simultaneously. Because closer objects shift more strongly between the left and right viewpoints than distant objects, the horizontal coordinate offset---termed the \emph{disparity} $d(x,y) = x_L - x_R$---directly encodes metric depth through triangulation:
+Two-view stereo reconstructs 3D depth $Z$ from horizontal pixel disparity $d(x,y) = x_L - x_R$ using calibrated focal length $f_x$, baseline $B$, and principal-point offset $d_{\text{offs}}$, while global disparity estimation minimizes a discontinuity-preserving Markov Random Field (MRF) energy:
 \begin{equation}
-  Z(x,y) = \frac{B \cdot f_x}{d(x,y) + d_{\text{offs}}},
-  \label{eq:intro_depth}
-\end{equation}
-where $f_x$ is the rectified focal length in pixels and $d_{\text{offs}}$ accounts for any principal-point horizontal offset between cameras. Once a dense disparity map is estimated, every valid pixel back-projects into a metric 3D point $(X,Y,Z)$ carrying its original RGB appearance, enabling calibrated 3D point clouds and discontinuity-aware surface meshes~\cite{Zhou2018}.
-
-\section{Importance of Dense Disparity Estimation and Classical Limitations}
-
-Although Eq.~\eqref{eq:intro_depth} is algebraically simple, computing an accurate \emph{dense} disparity field across every pixel of a real-world scene is extraordinarily challenging. Real photographs exhibit large textureless regions (e.g., walls, painted furniture, tabletops) where local photometric matching is highly ambiguous, sharp depth discontinuities where objects overlap against distant backgrounds, radiometric variations between left and right cameras, and half-occluded regions visible to only one camera~\cite{Scharstein2002,Scharstein2014}.
-
-To resolve local ambiguity without blurring sharp object boundaries, stereo matching is classically formulated as global energy minimization over a discrete Markov Random Field (MRF):
-\begin{equation}
-  E(D) = \sum_{p \in \Omega} C(p, D_p) \;+\; \lambda \sum_{(p,q) \in \Nfour} w_{pq}\, \rho(D_p - D_q),
+  Z(x,y) = \frac{B \cdot f_x}{d(x,y) + d_{\text{offs}}}, \qquad
+  E(D) = \sum_{p \in \Omega} C(p, D_p) \;+\; \lambda \sum_{(p,q) \in \Nfour} w_{pq}\, \rho(D_p - D_q).
   \label{eq:intro_mrf}
 \end{equation}
-where $C(p, D_p)$ measures photometric dissimilarity between pixel $p$ in the reference view and its shifted match in the target view, $w_{pq}$ is an edge-aware spatial coupling weight, and $\rho(\cdot)$ is a robust, truncated discontinuity-preserving smoothness penalty. Unfortunately, minimizing Eq.~\eqref{eq:intro_mrf} over $|\mathcal{D}| = D_{\max}$ disparity labels with non-convex truncated penalties is NP-hard~\cite{Boykov2001}. Furthermore, evaluating dense matching costs across $H \times W \times D_{\max}$ hypotheses (roughly $28\text{ million}$ pixel-disparity entries per $720\times 490$ image at $D=80$) is computationally expensive on serial CPUs.
 
-Classical vision systems address these bottlenecks through two complementary strategies:
-\begin{enumerate}
-  \item \textbf{Massive Data Parallelism on GPUs:} Computing local matching descriptors (such as AD-Census~\cite{Mei2011}) and directional dynamic programming approximations such as Semi-Global Matching (SGM)~\cite{Hirschmuller2008} on NVIDIA CUDA GPUs reduces runtime from seconds on a CPU to tens of milliseconds~\cite{Nickolls2008}.
-  \item \textbf{Approximate Combinatorial Optimization:} Iterative move-making algorithms such as graph-cut $\alpha$-expansion~\cite{Boykov2001}, Fusion Moves~\cite{Lempitsky2010}, and Simulated Annealing (SA)~\cite{Kirkpatrick1983} decompose the multi-label MRF into sequences of tractable binary or local subproblems.
-\end{enumerate}
+\noindent\textbf{\color{AcademicNavy}Research Question:} \emph{Can gate-based QAOA on a real IBM Quantum processor meaningfully optimize stereo disparity, and how do its accuracy, 3D quality, and runtime compare fairly with CPU, native CUDA, and Classical SA?}
 
-\section{Motivation for Combining Quantum Optimization with CUDA}
-
-Noisy Intermediate-Scale Quantum (NISQ) processors~\cite{Preskill2018} cannot store megapixel images in quantum memory, nor can they perform pixel-wise image filtering efficiently. Conversely, gate-based quantum processors such as IBM's 156-qubit Heron architecture~\cite{JavadiAbhari2024} can natively execute parameterized variational circuits for combinatorial Quadratic Unconstrained Binary Optimization (QUBO) problems via the Quantum Approximate Optimization Algorithm (QAOA)~\cite{Farhi2014}. Prior quantum-vision studies have largely focused either on quantum annealers for small synthetic disparity patches~\cite{CruzSantos2018} or on simulated variational formulations for optical flow~\cite{Braunstein2024}, leaving an important open engineering question: \emph{can a real, gate-based superconducting quantum processor be coupled tightly with native GPU matching-cost computation to optimize real, calibrated high-resolution stereo scenes end-to-end, and how does it truly perform against strong classical baselines?}
-
-This motivates a \textbf{strictly partitioned hybrid heterogeneous architecture}:
 \begin{itemize}
-  \item \textbf{Native CUDA GPU} handles the data-parallel, memory-intensive pixel operations---9$\times$7 Census transforms, dual-view AD-Census cost volumes, bilateral cost aggregation, narrow-band subpixel refinement, and 3D back-projection.
-  \item \textbf{Real Gate-Based IBM QPU} executes QAOA circuits to solve the genuinely NP-hard, non-submodular binary Fusion-Move MRF optimization subproblems over a spatially decomposed superpixel graph covering the entire scene.
-  \item \textbf{Host CPU} orchestrates rectification, SLIC superpixel partitioning, closed-form analytical QAOA angle optimization, cloud job batching, surface meshing, and quantitative auditing.
+  \item \textbf{First-of-Its-Kind Gate-Based QAOA Stereo Fusion-Move:} Prior quantum stereo studies relied on D-Wave quantum annealers with penalty-heavy one-hot encodings on tiny patches; to the best of our knowledge, this is the first work using gate-based QAOA on live IBM Quantum hardware to accept or reject Binary Fusion-Move disparity proposals across full calibrated stereo scenes.
+  \item \textbf{Why Hybrid CUDA + QPU:} Evaluating $\sim 28\text{M}$ pixel-disparity hypotheses suits parallel NVIDIA CUDA GPUs, while NP-hard non-submodular MRF inference maps to gate-based QAOA.
+  \item \textbf{Real Hardware Proof:} \textbf{58/58 live \texttt{DONE} jobs} on 156-qubit \texttt{ibm\_kingston} (578/578 PUBs matched, 591,360 shots, 4.638904~RUs used, 53.61\% reserve untouched), replayed at $0.0\text{ px}$ diff.
+  \item \textbf{Hierarchical Upgrade (v1 $\to$ v2):} Scaling $221 \to 1{,}073$ superpixels cut real-QPU \textit{Motorcycle} MAE by \textbf{38.5\%} ($3.076 \to 1.892\text{ px}$) in 12 batched \texttt{SamplerV2} jobs/scene.
+  \item \textbf{Verified Takeaways:} Live QPU drives $-0.27\text{ to }-1.06\text{ px}$ error reduction and beats CPU \texttt{StereoSGBM} on 3/4 scenes in 3D geometry, \textbf{but shows no quantum advantage}—statistically tying Classical SA ($p=0.169\text{--}0.979$) while Native CUDA SGM remains best and $>2{,}200\times$ faster.
 \end{itemize}
-
-\section{Research Problem and Objectives}
-
-The central research question investigated by this work is:
-\begin{quote}
-\emph{Can QAOA executing on an actual gate-based IBM Quantum processor meaningfully contribute to dense stereo disparity optimization on real calibrated scenes, and how do its disparity accuracy, MRF optimization quality, 3D reconstruction geometry, and end-to-end runtime compare fairly against classical CPU, native CUDA GPU, and same-objective classical heuristics?}
-\end{quote}
-
-We explicitly reject assuming quantum advantage. Instead, we establish six concrete scientific and engineering objectives:
-\begin{enumerate}
-  \item Design and implement a unified stereo matching pipeline around a common discontinuity-preserving MRF objective evaluated across four visually diverse, calibrated Middlebury~2014 stereo scenes (\textit{Motorcycle}, \textit{Piano}, \textit{Adirondack}, and \textit{Playtable}).
-  \item Build a genuine native CUDA implementation (\texttt{sm\_86} on an NVIDIA RTX~3060 Laptop GPU), verify numerical parity against a pure CPU reference, and benchmark synchronized multi-repetition GPU speedups and hardware SM utilization.
-  \item Formulate a hardware-feasible, zero-penalty Binary Fusion-Move QUBO and coarse-to-fine superpixel hierarchy ($221 \to 1{,}073$ regions) enabling \textbf{100\% superpixel graph coverage} on real gate-based IBM hardware without silent classical or simulator substitution.
-  \item Execute full-image optimization live on IBM Quantum's 156-qubit \texttt{ibm\_kingston} processor within the free Open Plan resource budget, archiving and independently verifying every job, circuit, measurement distribution, and Resource Unit (RU).
-  \item Conduct controlled ablations, multi-seed stochastic confidence intervals, and paired spatial-block hypothesis tests comparing CPU \texttt{StereoSGBM}, CUDA AD-Census SGM, Classical SA, Ideal QAOA, Noisy QAOA, and Real IBM QPU under identical ground-truth masks and refinement stages.
-  \item Generate and quantitatively evaluate calibrated RGB 3D point clouds and edge-manifold triangle meshes (Accuracy, Completeness, Chamfer distance, F-score, and uniform-camera visual inspections) across all four scenes.
-\end{enumerate}
-
-\section{Main Contributions}
-
-This research delivers five independently audited contributions:
-\begin{itemize}
-  \item \textbf{Verified Multi-Scene Gate-Based QPU Stereo Execution:} All \textbf{58 archived IBM Quantum jobs} (\textbf{578 PUB circuits}, \textbf{591,360 shots}, \textbf{4.638904~RUs}) executed on real \texttt{ibm\_kingston} (\texttt{simulator=False}) were independently verified bit-for-bit against IBM Quantum Cloud and replayed at $0.0\text{ px}$ difference into dense 3D reconstructions.
-  \item \textbf{Hierarchical 4.86$\times$ Spatial Resolution Upgrade (v1 $\to$ v2):} Combining dual-view CUDA Left-Right Consistency (LRC) confidence, truncated Huber smoothness, a two-scale $221 \to 1{,}073$ superpixel graph, and 4-color overlapping $5\times 5$ (25-qubit) tile batching reduced live \texttt{ibm\_kingston} disparity MAE on \textit{Motorcycle} by \textbf{38.5\%} ($3.076 \to 1.892\text{ px}$) while using only 12 \texttt{SamplerV2} jobs and $1.043\text{ RUs}$ per scene.
-  \item \textbf{Controlled Proof of Real QPU Contribution:} Identical-pipeline A--G ablations confirm that real \texttt{ibm\_kingston} decisions reduce refined MAE by $-0.267\text{ to }-1.063\text{ px}$ over classical local initialization---accounting for 3.2$\times$--3.5$\times$ more accuracy gain than classical post-refinement on \textit{Piano} and \textit{Adirondack}---and yield recognizable 3D meshes that outperform CPU \texttt{StereoSGBM} on three of four scenes.
-  \item \textbf{Rigorous Native CUDA Performance Characterization:} Nine custom \texttt{sm\_86} kernels achieve $3.5\times10^{-8}$--$1.1\times10^{-7}$ CPU numerical parity, 87.0\% peak NVML SM utilization, \textbf{86.0$\times$--99.0$\times$ wall} (\textbf{330.0$\times$--375.9$\times$ kernel-only}) identical-algorithm speedup, and \textbf{4.66$\times$--4.98$\times$ mean (6.27$\times$--6.74$\times$ median)} end-to-end speedup over CPU \texttt{StereoSGBM}.
-  \item \textbf{Scientifically Honest Negative Quantum-Advantage \& Failure Diagnosis:} Statistical testing proves that Real QPU and Classical SA are statistically tied ($p=0.169\text{--}0.979$), dense CUDA SGM remains superior in both accuracy and runtime, and \textit{Playtable}'s boundary artifact is traced to an occlusion-proposal misspecification rather than QPU failure.
-\end{itemize}
-
-\section{Report Organization}
-
-The remainder of this report is organized as follows. Chapter~\ref{ch:background} reviews stereo geometry, matching costs, SGM, MRFs, QUBO/Ising mappings, QAOA, CUDA computing, and related hybrid quantum-vision literature. Chapter~\ref{ch:methodology} presents the complete 15-stage hybrid CPU--GPU--QPU architecture and hardware ownership boundaries. Chapter~\ref{ch:quantum_formulation} derives the Binary Fusion-Move QUBO, Ising Hamiltonian, analytical $p=1$ QAOA circuit design, encoding comparison, and Heron tile-scaling study. Chapter~\ref{ch:cuda_implementation} details the nine native CUDA kernels, memory layout, synchronization, and CPU parity verification. Chapter~\ref{ch:experimental_setup} documents the Middlebury~2014 datasets, software/hardware environment, \texttt{ibm\_kingston} configuration, and evaluation protocols. Chapter~\ref{ch:results} reports all verified disparity, statistical, ablation, runtime, and IBM resource-usage benchmarks. Chapter~\ref{ch:recon_3d} evaluates the dense 3D point clouds, meshes, multi-angle renders, and \textit{Playtable} boundary diagnosis. Chapter~\ref{ch:discussion} critically analyzes limitations and scientific boundaries, and Chapter~\ref{ch:conclusion} concludes with concrete directions for future work. Appendix~\ref{app:ibm_jobs} provides the verified IBM Quantum job ledger summary and full reproduction commands.

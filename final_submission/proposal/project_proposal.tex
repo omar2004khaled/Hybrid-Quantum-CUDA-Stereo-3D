@@ -1,0 +1,146 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,top=0.45in,bottom=0.45in,left=0.55in,right=0.55in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{hyperref}
+
+\definecolor{Navy}{HTML}{162B4D}
+\definecolor{Teal}{HTML}{1B6B63}
+\definecolor{Slate}{HTML}{334155}
+\definecolor{RuleGray}{HTML}{CBD5E1}
+\definecolor{BoxBg}{HTML}{F8FAFC}
+\definecolor{TintTeal}{HTML}{EFFAF7}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\setlist[itemize]{topsep=1pt,itemsep=1pt,parsep=0pt,leftmargin=1.15em}
+
+\newcommand{\secbar}[1]{%
+  \vspace{3.5pt}%
+  {\footnotesize\bfseries\color{Navy}\MakeUppercase{#1}}\par
+  \vspace{1pt}{\color{Teal}\hrule height 0.85pt}\vspace{2.5pt}%
+}
+
+\begin{document}
+\footnotesize
+
+% ==============================================================================
+% TOP ACADEMIC HEADER BANNER
+% ==============================================================================
+\begin{tcolorbox}[
+  colback=Navy, colframe=Navy, arc=2.5pt, boxrule=0pt,
+  left=10pt, right=10pt, top=7pt, bottom=7pt
+]
+  \begin{minipage}[c]{0.72\textwidth}
+    \raggedright
+    {\fontsize{6.8}{8}\selectfont\bfseries\color{Teal!35!white}ALEXANDRIA UNIVERSITY \;$\cdot$\; FACULTY OF ENGINEERING \;$\cdot$\; COMPUTER \& SYSTEMS ENGINEERING}\\[3pt]
+    {\fontsize{13.2}{15.5}\selectfont\bfseries\color{white}Hybrid Quantum--CUDA Stereo 3D Reconstruction}\\[2pt]
+    {\scriptsize\itshape\color{RuleGray}One-Page Project Proposal --- Gate-Based IBM Quantum QAOA + Native CUDA GPU Acceleration}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.27\textwidth}
+    \raggedleft
+    {\footnotesize\bfseries\color{white}Omar Khaled Hussein}\\[2pt]
+    {\scriptsize\color{Teal!35!white}Student ID: \textbf{22010962}}\\[2pt]
+    {\scriptsize\color{RuleGray}Alexandria University}
+  \end{minipage}
+\end{tcolorbox}
+
+% ==============================================================================
+% 1. IDEA, MOTIVATION & RESEARCH QUESTION
+% ==============================================================================
+\secbar{1. Project Idea, Motivation \& Research Question}
+Passive two-view stereo recovers metric 3D geometry from horizontal pixel disparity $d(x,y)=x_L-x_R$ between two calibrated cameras. Accurate dense reconstruction faces two distinct bottlenecks: (1) computing matching costs across $\sim 28\text{ million}$ pixel-disparity hypotheses per image, which is ideal for massively parallel \textbf{NVIDIA CUDA GPUs}; and (2) enforcing global 3D spatial consistency without blurring sharp object boundaries, which is an \textbf{NP-hard, non-submodular Markov Random Field (MRF)} optimization problem suited to testing \textbf{gate-based quantum optimization (QAOA)}.
+
+\begin{tcolorbox}[
+  colback=TintTeal, colframe=Teal, boxrule=0.45pt, leftrule=2.5pt, arc=2pt,
+  left=7pt, right=7pt, top=3.5pt, bottom=3.5pt
+]
+  \footnotesize\textbf{\color{Navy}Central Research Question:}
+  \emph{Can QAOA executing on a real gate-based IBM Quantum processor (\texttt{ibm\_kingston}, 156-qubit Heron~R2) meaningfully contribute to full-scene stereo disparity optimization, and how do its accuracy, MRF optimization quality, 3D geometry, and runtime compare fairly against classical CPU, native CUDA GPU, and equal-objective Simulated Annealing?} (We will investigate honestly without assuming quantum advantage.)
+\end{tcolorbox}
+
+% ==============================================================================
+% 2. MATHEMATICAL FORMULATION
+% ==============================================================================
+\secbar{2. Unified Stereo Objective \& Quantum QUBO Formulation}
+All classical and quantum methods will optimize a shared discontinuity-preserving stereo MRF energy and triangulate metric depth via calibrated intrinsics $(f_x, B, d_{\text{offs}})$:
+\vspace{-4pt}
+\begin{align*}
+  E(D) &= \sum_{p} u_p\,C(p, D_p) + \lambda\sum_{(p,q)} w_{pq}\,\rho_{\text{H}}(D_p - D_q), &
+  Z &= \frac{B \cdot f_x}{d + d_{\text{offs}}}, \\
+  D_r(x_r) &= (1-x_r)d_r^{(0)} + x_r d_r^{(1)} \;\Longleftrightarrow\; H_C = E_0 I + \sum_i h_i Z_i + \sum_{i<j} J_{ij} Z_i Z_j. &
+\end{align*}
+\vspace{-10pt}
+
+\noindent Rather than penalty-heavy one-hot encodings (which waste qubits and suffer high infeasibility under hardware noise), each superpixel $r$ uses \textbf{one unconstrained Binary Fusion-Move qubit} $x_r\in\{0,1\}$ choosing between two candidate maps $(d^{(0)}, d^{(1)})$, yielding \textbf{100\% feasible bitstrings} and exact Ising circuits executed in 4-color overlapping $5\times 5$ (25-qubit) tiles with analytical $p=1$ QAOA angles and XY4 dynamical decoupling.
+
+% ==============================================================================
+% 3. PROPOSED ARCHITECTURE DIAGRAM
+% ==============================================================================
+\secbar{3. Proposed Three-Tier Hybrid Architecture (CPU -- CUDA GPU -- IBM QPU)}
+\begin{center}
+  \vspace{-3pt}
+  \includegraphics[width=0.90\textwidth]{../report/figures/fig_architecture.png}
+  \vspace{-6pt}
+\end{center}
+
+% ==============================================================================
+% 4. WHAT I WILL DO (WORK PLAN)
+% ==============================================================================
+\secbar{4. Execution Plan --- What I Will Build and Evaluate}
+\noindent
+\begin{minipage}[t]{0.485\textwidth}
+  {\footnotesize\textbf{\color{Navy}WP1. Real Stereo Datasets \& Calibration}}
+  {\scriptsize
+  \begin{itemize}
+    \item Select 4 calibrated \textbf{Middlebury~2014} scenes (\textit{Motorcycle, Piano, Adirondack, Playtable}; $W=720, D=80$) with dense ground-truth depth.
+    \item Validate stereo rectification ($|\Delta y|\le 0.15\text{ px}$) and preserve identical ground-truth evaluation masks across every method.
+  \end{itemize}}
+  \vspace{3pt}
+  {\footnotesize\textbf{\color{Navy}WP2. Classical CPU \& Native CUDA Kernels}}
+  {\scriptsize
+  \begin{itemize}
+    \item Implement a reliable CPU baseline (\texttt{OpenCV StereoSGBM}).
+    \item Write native \textbf{CUDA C++} kernels (\texttt{sm\_86}, RTX~3060) for $9\times 7$ 62-bit Census, dual-view AD-Census + Sobel costs, bilateral aggregation, 8-dir SGM, narrow-band subpixel refinement, and 3D back-projection.
+    \item Verify GPU-vs-CPU numerical parity and synchronized multi-rep speedup + NVML utilization.
+  \end{itemize}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+  {\footnotesize\textbf{\color{Navy}WP3. Hierarchical Quantum QAOA on Real IBM QPU}}
+  {\scriptsize
+  \begin{itemize}
+    \item Feed purely \emph{local} CUDA costs + dual-view Left-Right Consistency (LRC) weights into a two-scale SLIC superpixel hierarchy ($221 \to 1{,}073$ regions; SGM strictly isolated to the CUDA baseline).
+    \item Solve 4-color overlapping $5\times 5$ (25q) Fusion-Move QUBOs via: (i) Classical SA, (ii) Ideal \& Heron-noisy Qiskit Aer, and (iii) \textbf{live \texttt{ibm\_kingston}} \texttt{SamplerV2} batches covering 100\% of the superpixel graph within free Open Plan quota.
+  \end{itemize}}
+  \vspace{3pt}
+  {\footnotesize\textbf{\color{Navy}WP4. Fair Benchmarking \& Calibrated 3D Reconstruction}}
+  {\scriptsize
+  \begin{itemize}
+    \item Compare all 6 methods via Disparity MAE/RMSE, Bad-2px, Depth MAE, paired Wilcoxon tests, controlled ablation, and 12-stage runtimes.
+    \item Reconstruct dense RGB 3D point clouds and discontinuity-gated Open3D meshes evaluated by Chamfer distance, F-score, and multi-angle views.
+  \end{itemize}}
+\end{minipage}
+
+% ==============================================================================
+% 5. TOOLS, HARDWARE & DELIVERABLES STRIP
+% ==============================================================================
+\secbar{5. Target Stack \& Expected Deliverables}
+\vspace{-2pt}
+{\scriptsize
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\textbf{\color{Navy}Hardware \& Stack:} & Intel Core i7-12700H (CPU), NVIDIA RTX~3060 6~GB (\texttt{CUDA / nvcc sm\_86}), IBM Quantum \texttt{ibm\_kingston} (156q Heron~R2), Python, Qiskit, Qiskit Aer, Qiskit IBM Runtime, OpenCV, Open3D. \\
+\textbf{\color{Navy}Final Deliverables:} & (1) Working CPU, Native CUDA, and Hybrid IBM-QPU stereo codebase; (2) Verified live IBM QPU job logs \& 6-way benchmark CSV; (3) Calibrated 3D point clouds, meshes \& interactive Open3D viewer; (4) Research report PDF \& presentation deck. \\
+\end{tabularx}}
+
+\end{document}

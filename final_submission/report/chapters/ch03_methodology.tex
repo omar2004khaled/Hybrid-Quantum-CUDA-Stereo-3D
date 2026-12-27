@@ -1,108 +1,68 @@
-\chapter{Proposed Methodology}
+\section{Proposed Hybrid Architecture}
 \label{ch:methodology}
 
-\section{System Architecture and Hardware Responsibility Split}
-
-A scientifically credible hybrid quantum--classical vision pipeline must assign every computational stage to the hardware tier suited to its algorithmic structure, while preventing classical components from silently performing the optimization claimed for the quantum processor. Figure~\ref{fig:architecture} illustrates our complete three-tier heterogeneous architecture spanning the Host CPU (Intel Core i7-12700H), the Native CUDA GPU (NVIDIA GeForce RTX~3060 Laptop GPU, \texttt{sm\_86}), and the Real Gate-Based Quantum Processor (IBM Quantum \texttt{ibm\_kingston}, 156-qubit Heron~rev~2).
+Figure~\ref{fig:architecture}, Table~\ref{tab:hw_ownership}, and Algorithm~\ref{alg:hybrid_stereo} define our three-tier pipeline. \textbf{Strict fairness rule:} Native CUDA 8-direction SGM runs only in Baseline~B and never feeds into the hybrid quantum branch, which receives purely local dual-view CUDA cost volumes.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig_architecture.png}
-  \caption{End-to-end heterogeneous architecture of the Hybrid Quantum--CUDA Stereo 3D Reconstruction system showing exact task ownership across CPU, Native CUDA GPU, and Real Gate-Based IBM Quantum tiers, alongside the two classical reference baselines (CPU \texttt{StereoSGBM} and Native CUDA 8-Dir SGM).}
+  \caption{Three-tier Hybrid Quantum--CUDA architecture showing CPU, RTX~3060 CUDA (\texttt{sm\_86}), and live 156-qubit \texttt{ibm\_kingston} ownership alongside isolated classical baselines.}
   \label{fig:architecture}
 \end{figure}
 
-Table~\ref{tab:hw_ownership} documents the precise execution tier of all 15 pipeline stages and highlights an essential fairness safeguard: \textbf{Native CUDA 8-Direction SGM is strictly isolated to the classical CUDA baseline and is never invoked inside the hybrid quantum branch.} Instead, the hybrid branch consumes only \emph{local} dual-view CUDA AD-Census cost volumes, leaving all global spatial MRF reasoning exclusively to the QUBO optimizer (Classical SA, Ideal QAOA, Noisy QAOA, or Real IBM QPU).
-
 \begin{table}[htbp]
 \centering
-\caption{Hardware execution ownership across all 15 stages of the Hybrid Quantum--CUDA Stereo 3D Reconstruction pipeline.}
+\caption{Hardware execution tier across all 15 pipeline stages.}
 \label{tab:hw_ownership}
-\footnotesize
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}c L{3.6cm} C{2.3cm} L{6.5cm}@{}}
+\scriptsize
+\renewcommand{\arraystretch}{1.06}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}c L{3.6cm} C{2.1cm} L{8.2cm}@{}}
 \toprule
-\textbf{\#} & \textbf{Pipeline Stage} & \textbf{Execution Tier} & \textbf{Role and Implementation Details} \\
+\textbf{\#} & \textbf{Stage} & \textbf{Tier} & \textbf{Key Operation} \\
 \midrule
-1  & Stereo image input & CPU & Load Middlebury~2014 left/right RGB pairs and resize to working width $W=720$. \\
-2  & Calibration \& rectification & CPU & Parse \texttt{calib.txt} ($f_x, f_y, c_{x0}, c_{y0}, d_{\text{offs}}, B$), scale intrinsics, validate epipolar $|\Delta y| \le 0.14\text{ px}$. \\
-3  & Dual-view AD-Census costs & \textbf{CUDA GPU} & 9$\times$7 Census + RGB AD + Sobel$_x$ + separable bilateral cost volumes $C_L, C_R$ ($21\text{ ms}$ GPU). \\
-4  & Confidence \& occlusion & CPU (NumPy) & Local WTA Left-Right Consistency ($|d_L(x)-d_R(x-d_L)|\le 2$) yielding reliability $u_r \in [0.15, 1.0]$. \\
-5  & Superpixel graph construction & CPU & Two-scale edge-aligned SLIC superpixels: coarse $13\times 17 = 221$ and fine $29\times 37 = 1{,}073$ regions. \\
-6  & Region cost aggregation & \textbf{CUDA} + CPU & GPU \texttt{atomicAdd} profile accumulation ($0.7\text{ ms}$ GPU) plus CPU LRC weighting and out-of-bounds neutralization. \\
-7  & Coarse-to-fine hierarchy & CPU + \textbf{QPU} & Coarse global sweep (1 round) $\to$ fine detail fusion (Round~1) $\to$ neighbor consensus (Round~2). \\
-8  & Binary Fusion-Move QUBO & CPU & Exact pairwise tile QUBOs ($5\times 5$, 25 variables) with exterior boundary fields and zero penalty terms. \\
-9  & Ising Hamiltonian mapping & CPU & Exact spin transform $x_i = (1-Z_i)/2$ into $H_C = E_0 I + \sum h_i Z_i + \sum J_{ij} Z_i Z_j$. \\
-10 & QAOA circuit \& angles & CPU & Analytical $O(|\mathcal{E}|)$ optimal $p=1$ angles $(\gamma^*, \beta^*)$; 4-color batching; \texttt{ibm\_kingston} ISA transpilation + XY4 DD. \\
-11 & Quantum execution & \textbf{IBM QPU} & Live \texttt{SamplerV2} sampling on 156q \texttt{ibm\_kingston} (12 jobs, 138 $\times$ 25q circuits, 141,312 shots/scene). \\
-12 & Bitstring decoding \& merge & CPU & Evaluate exact QUBO energy for all 1,024 measured shots/tile; apply energy guard $E(\mathbf{x}^*) < E_{\text{stay}}$. \\
-13 & Classical surface recovery & CPU + \textbf{CUDA} & Identical across all hybrid solvers: same-surface slanted planes + $\pm 4\text{ px}$ CUDA narrow-band WTA + joint bilateral ($0.4\text{ ms}$ GPU). \\
-14 & Metric depth \& 3D cloud & \textbf{CUDA} + CPU & GPU back-projection $Z = B f_x/(d+d_{\text{offs}})$ ($<0.1\text{ ms}$ GPU), flying-pixel gradient filter, Open3D SOR clean. \\
-15 & Surface mesh reconstruction & CPU (Open3D) & Discontinuity-aware structured triangulation ($5.5\text{ cm}$ orth / $8.0\text{ cm}$ diag cutoff) $\to$ edge-manifold PLY mesh. \\
+1--2 & Input, Calib \& Rectify & CPU & Load Middlebury~2014 ($W=720, D=80$), scale \texttt{calib.txt}, check epipolar $|\Delta y|\le 0.14\text{ px}$. \\
+3 & Dual-View AD-Census & \textbf{CUDA GPU} & $9\times 7$ Census + RGB AD + Sobel$_x$ + separable bilateral volumes $C_L, C_R$ ($21\text{ ms}$ GPU). \\
+4 & Local LRC Confidence & CPU (NumPy) & Local WTA check $|d_L(x)-d_R(x-d_L)|\le 2 \Rightarrow$ reliability $u_r \in [0.15, 1.0]$. \\
+5--6 & Superpixels \& Region Cost & CPU + \textbf{CUDA} & Edge-aligned SLIC ($221 \to 1{,}073$); GPU \texttt{atomicAdd} profile sum ($0.7\text{ ms}$) + CPU LRC weight. \\
+7--10 & Hierarchy, QUBO, Ising, QAOA & CPU & Coarse (1 rnd) $\to$ Fine (2 rnds); 25-var Fusion-Move QUBOs, analytical $p=1$ angles, 4-color ISA + XY4 DD. \\
+11 & Quantum Sampling & \textbf{IBM QPU} & Live \texttt{SamplerV2} on \texttt{ibm\_kingston}: 12 jobs, 138 $\times$ 25q circuits, 141,312 shots/scene. \\
+12 & Bitstring Decode & CPU & Exact QUBO evaluation over all 1,024 shots/tile; monotonic guard $E(\mathbf{x}^*) < E_{\text{stay}}$. \\
+13 & Identical Surface Recovery & CPU + \textbf{CUDA} & Same for SA/Ideal/Noisy/QPU: slanted planes + $\pm 4\text{ px}$ CUDA narrow-band WTA + joint bilateral ($0.4\text{ ms}$ GPU). \\
+14--15 & 3D Back-Proj \& Meshing & \textbf{CUDA} + CPU & GPU XYZ back-projection ($<0.1\text{ ms}$), gradient mask, Open3D SOR, $5.5\text{ cm}$ orth / $8.0\text{ cm}$ diag mesh. \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
-\begin{limitationbox}[Scientific Precision on Quantum Optimization Scope]
-The real IBM quantum processor (\texttt{ibm\_kingston}) \textbf{does not} optimize all $\sim 350{,}000$ individual image pixels directly as qubits. Instead, the QPU optimizes binary Fusion-Move disparity-selection variables over a two-scale superpixel MRF graph ($221$ coarse + $1{,}073$ fine regions, averaging $\sim 325$ image pixels per fine superpixel). Every region in both scales directly maps to a physical qubit on \texttt{ibm\_kingston} (100\% optimization graph coverage), while fine subpixel surface detail is recovered identically across all compared hybrid optimizers in Stage~13.
+\begin{limitationbox}[Quantum Optimization Scope]
+\texttt{ibm\_kingston} optimizes binary Fusion-Move variables on a \textbf{221 coarse + 1,073 fine superpixel MRF graph} ($\sim 325\text{ px/fine region}$, 100\% graph coverage)—\textbf{not} $\sim 350{,}000$ individual pixels. Stage~13 recovery is identical across all hybrid solvers, and both raw and refined metrics are reported.
 \end{limitationbox}
 
-\section{End-to-End Pipeline Walkthrough}
-
-\subsection{Stages 1--2: Calibrated Input, Resizing, and Epipolar Verification}
-For each selected Middlebury~2014 stereo scene, the left and right RGB images ($I_L, I_R$), calibration metadata (\texttt{calib.txt}), and floating-point ground-truth disparity (\texttt{disp0.pfm}) are loaded and uniformly downsampled by scale factor $s = W / W_{\text{orig}}$ to working width $W=720\text{ px}$ ($H \in [486, 497]$) with disparity search range $D=80$. Camera intrinsics $(f_x, f_y, c_{x0}, c_{y0}, d_{\text{offs}})$ and ground-truth disparities are scaled identically by $s$ while the metric baseline $B$ (converted from millimeters to meters) remains invariant. Prior to matching, sparse ORB feature correspondences filtered by RANSAC verify horizontal epipolar alignment on every scene (median vertical offset $|\Delta y| \in [0.057, 0.142]\text{ px}$). In addition, an unrectified/imperfect Middlebury calibration variant (\texttt{Motorcycle-imperfect}) is verified through explicit OpenCV stereo rectification checks in the test suite.
-
-\subsection{Stages 3--4: Dual-View CUDA Matching Costs and Local LRC Confidence}
-Rather than relying on single-view matching costs---which produce confident but erroneous minima inside half-occluded regions---our CUDA backend computes \emph{both} the left-to-right cost volume $C_L(y,x,d)$ and the right-to-left cost volume $C_R(y,x,d)$ using the AD-Census + horizontal Sobel gradient cost with separable edge-aware bilateral aggregation (Chapter~\ref{ch:cuda_implementation}). Raw local Winner-Takes-All disparities $d_L^{\text{raw}}(y,x) = \argmin_d C_L(y,x,d)$ and $d_R^{\text{raw}}(y,x) = \argmin_d C_R(y,x,d)$ are then cross-checked for Left-Right Consistency (LRC):
+\noindent\textbf{\color{AcademicNavy}Local LRC Mask \& Two-Scale Sweep:} Pixel consistency is computed from raw local WTA maps $d_L^{\text{raw}}, d_R^{\text{raw}}$:
 \begin{equation}
   m_{\text{LRC}}(y,x) = \mathbb{I}\!\left[ x - d_L^{\text{raw}}(y,x) \ge 0 \;\wedge\; \big| d_L^{\text{raw}}(y,x) - d_R^{\text{raw}}\big(y, x - d_L^{\text{raw}}(y,x)\big) \big| \le 2 \right].
   \label{eq:lrc_mask}
 \end{equation}
-Pixels failing Eq.~\eqref{eq:lrc_mask} are downweighted ($0.15\times$) during region aggregation, and each superpixel $r$ receives a unary confidence weight $u_r = \operatorname{clip}(0.15 + 0.85 \cdot \bar{m}_{\text{LRC},r},\; 0.15,\; 1.0)$. When $u_r$ is small, the pairwise MRF smoothness coupling dominates during QAOA optimization, allowing consistent neighboring background disparities to propagate smoothly into occluded regions.
-
-\subsection{Stages 5--7: Two-Scale Hierarchical SLIC Superpixel Graph}
-A key finding from our v1 baseline audit was that a single coarse grid of $13\times 17 = 221$ superpixels ($\approx 1{,}583\text{ px/region}$) imposes a severe spatial quantization ceiling ($3.07\text{ px}$ MAE regardless of solver). Our v2 methodology introduces a two-scale edge-aligned SLIC hierarchy initialized on regular grid centers (compactness $14.0$) so that each region preserves a structured 4-neighbor grid topology $(r_{\text{row}}, r_{\text{col}})$ while snapping its boundaries tightly to image color edges:
-\begin{itemize}
-  \item \textbf{Coarse Scale ($13\times 17 = 221$ superpixels, 1 Fusion-Move round):} Provides a broad global receptive field across textureless interiors using 12 overlapping $5\times 5$ tiles (4 batched IBM jobs).
-  \item \textbf{Fine Scale ($29\times 37 = 1{,}073$ superpixels, 2 Fusion-Move rounds; 4.86$\times$ finer):}
-  \begin{enumerate}
-    \item \emph{Fine Round~1 (Coarse-vs-Fine Detail Fusion):} Each fine superpixel chooses via QAOA between $d_r^{(0)}$ (projected coarse QAOA solution) and $d_r^{(1)}$ (fine-scale LRC-weighted local CUDA mode), recovering fine geometric detail (bicycle spokes, chair slats, sheet music, toys) while keeping coarse smoothness on low-texture walls.
-    \item \emph{Fine Round~2 (Confidence-Guided Consensus Propagation):} Each fine superpixel chooses between its Fine Round-1 QAOA disparity $d_r^{(0)}$ and a multi-hop color-and-confidence-weighted neighbor consensus $d_r^{(1)}$, cleaning residual outliers and half-occluded patches.
-  \end{enumerate}
-\end{itemize}
-Because overlapping $5\times 5$ tiles (stride $4$) partition cleanly into exactly \textbf{4 conflict-free parity batches} $(b_r, b_c) = (\text{tile\_row}\bmod 2,\; \text{tile\_col}\bmod 2)$, scaling from 12 coarse tiles to 63 fine tiles still requires only \textbf{4 batched \texttt{SamplerV2} jobs per round} (12 jobs and 138 circuits per complete scene).
-
-\subsection{Stages 8--13: Quantum Optimization and Controlled Classical Surface Recovery}
-Algorithm~\ref{alg:hybrid_stereo} summarizes the complete hybrid optimization loop. For each color batch in each scale and round, exact Binary Fusion-Move QUBOs with exterior boundary fields are assembled (Chapter~\ref{ch:quantum_formulation}), mapped to Ising Hamiltonians, assigned closed-form analytical $p=1$ angles, and dispatched as a single batched \texttt{SamplerV2} job to \texttt{ibm\_kingston} (or to the controlled Classical SA, Ideal Aer, or Noisy Aer baseline on the exact same QUBO instances). Measured bitstrings are evaluated against the exact QUBO objective with a strict monotonic guard ($E(\mathbf{x}^*) < E_{\text{stay}}$).
+Coarse ($221$ regions, 12 tiles) runs 1 global round; Fine ($1{,}073$ regions, 63 tiles/round) runs 2 rounds (detail fusion + neighbor consensus). 4-color parity batching packs every sweep into \textbf{4 \texttt{SamplerV2} jobs} (12 jobs/scene).
 
 \begin{algorithm}[htbp]
-\caption{Hybrid Quantum--CUDA Hierarchical Stereo Optimization (v2 \texttt{F8})}
+\caption{Hybrid Quantum--CUDA Hierarchical Stereo Pipeline (v2 \texttt{F8})}
 \label{alg:hybrid_stereo}
-\footnotesize
+\scriptsize
 \begin{algorithmic}[1]
-\Require Rectified stereo pair $(I_L, I_R)$, calibration $\mathbf{K}, B$, disparity range $D=80$, solver $\mathcal{S} \in \{\text{SA}, \text{Ideal}, \text{Noisy}, \text{IBM\_QPU}\}$
-\Ensure Dense disparity map $D_{\text{final}}$, depth map $Z$, 3D point cloud $\mathcal{P}$, triangle mesh $\mathcal{M}$
-\State Compute dual-view bilateral AD-Census cost volumes $(C_L, C_R)$ on \textbf{CUDA GPU}
-\State Compute local WTA LRC mask $m_{\text{LRC}}$ via Eq.~\eqref{eq:lrc_mask}
-\State Build coarse ($13\times 17 = 221$) and fine ($29\times 37 = 1{,}073$) edge-aligned SLIC superpixel graphs
-\State Aggregate LRC-weighted region cost profiles $\bar{C}_r(d)$ and reliabilities $u_r$ (\textbf{CUDA} + CPU)
-\State Initialize $D_{\text{coarse}} \leftarrow$ coarse local WTA; run 1 Fusion-Move round across 4 color batches (12 $\times$ 25q tiles) via solver $\mathcal{S}$
-\State Project $D_{\text{coarse}}$ onto fine superpixels as $d^{(0)}_{\text{fine},1}$; set $d^{(1)}_{\text{fine},1} \leftarrow$ fine LRC-weighted local WTA
+\Require Stereo pair $(I_L, I_R)$, calibration $(\mathbf{K}, B)$, $D=80$, solver $\mathcal{S} \in \{\text{SA}, \text{Ideal}, \text{Noisy}, \text{IBM\_QPU}\}$
+\State Compute dual-view bilateral AD-Census volumes $(C_L, C_R)$ on \textbf{CUDA GPU}; compute $m_{\text{LRC}}$ via Eq.~\eqref{eq:lrc_mask}
+\State Build coarse ($221$) \& fine ($1{,}073$) SLIC graphs; aggregate LRC-weighted region costs $\bar{C}_r(d)$ and weights $u_r$ (\textbf{CUDA}+CPU)
+\State Run 1 coarse Fusion-Move round across 4 color batches (12 $\times$ 25q tiles) via $\mathcal{S} \to D_{\text{coarse}}$
+\State Project $D_{\text{coarse}} \to d^{(0)}_{\text{fine},1}$; set $d^{(1)}_{\text{fine},1} \leftarrow$ fine LRC-weighted local WTA
 \For{$\text{round} \in \{1, 2\}$}
-  \If{$\text{round} = 2$}
-    \State Set $d^{(0)}_{\text{fine},2} \leftarrow D_{\text{fine}}$; compute multi-hop color-and-confidence neighbor consensus $d^{(1)}_{\text{fine},2}$
-  \EndIf
-  \For{each parity color batch $b \in \{(0,0), (0,1), (1,0), (1,1)\}$}
-    \State Construct exact 25-variable Fusion-Move QUBOs with boundary fields for all tiles $T \in b$
-    \State Convert to Ising $H_C$, compute analytical $p=1$ angles $(\gamma^*, \beta^*)$
-    \State Execute batch $b$ via solver $\mathcal{S}$ (single \texttt{SamplerV2} job on \textbf{IBM QPU} \texttt{ibm\_kingston}, 1,024 shots/tile)
-    \State Decode lowest-energy measured bitstring $\mathbf{x}_T^*$ per tile; accept updates if $E_T(\mathbf{x}_T^*) < E_T(\mathbf{0})$
+  \If{$\text{round} = 2$} set $d^{(0)}_{\text{fine},2} \leftarrow D_{\text{fine}}$ and $d^{(1)}_{\text{fine},2} \leftarrow$ multi-hop confidence-weighted neighbor consensus \EndIf
+  \For{each parity batch $b \in \{(0,0),(0,1),(1,0),(1,1)\}$}
+    \State Build 25-var tile QUBOs with boundary fields $\to$ Ising $H_C$ $\to$ analytical $p=1$ angles $(\gamma^*,\beta^*)$
+    \State Sample batch $b$ via $\mathcal{S}$ (1 \texttt{SamplerV2} job on \textbf{IBM QPU}, 1,024 shots/tile); accept if $E_T(\mathbf{x}_T^*) < E_T(\mathbf{0})$
   \EndFor
 \EndFor
-\State Fit ridge-regularized same-surface slanted planes $D_{\text{plane}}(x,y)$ anchored to QAOA neighbors
-\State Run narrow-band $\pm 4\text{ px}$ CUDA subpixel WTA + edge-preserving joint bilateral filter (\textbf{CUDA GPU}) $\to D_{\text{final}}$
-\State Back-project $D_{\text{final}}$ on \textbf{CUDA GPU} via Eq.~\eqref{eq:bg_backproject}; apply flying-pixel mask, SOR filter, and discontinuity-gated triangulation $\to (\mathcal{P}, \mathcal{M})$
+\State Fit same-surface slanted planes $\to$ $\pm 4\text{ px}$ \textbf{CUDA} narrow-band WTA + joint bilateral $\to D_{\text{final}}$
+\State Back-project $D_{\text{final}}$ on \textbf{CUDA GPU} via Eq.~\eqref{eq:bg_backproject}; filter flying pixels + SOR + $5.5\text{ cm}$ mesh $\to (\mathcal{P}, \mathcal{M})$
 \end{algorithmic}
 \end{algorithm}
-
-Following discrete superpixel optimization, \textbf{all} hybrid methods undergo identical deterministic surface recovery: (i) local ridge-regularized slanted planes $d(x,y) = D_r^* + a_r(x-\bar{x}_r) + b_r(y-\bar{y}_r)$ fitted strictly over same-surface QAOA neighbors ($|D_s^* - D_r^*| \le 4.5\text{ px}$, $w_{rs} \ge 0.22$) to eliminate staircase discretization on tilted floors and walls without bleeding across depth jumps; and (ii) narrow-band $\pm 4\text{ px}$ CUDA quadratic subpixel matching anchored with a quadratic prior ($\alpha_{\text{prior}} = 0.008$) around the quantum-assigned plane, followed by a light $7\times 7$ joint bilateral polish. Both \emph{pre-refinement} (raw superpixel) and \emph{post-refinement} metrics are reported throughout Chapters~\ref{ch:results} and~\ref{ch:recon_3d} so that classical refinement can never mask or exaggerate the quantum optimization contribution.

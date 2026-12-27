@@ -1,7 +1,0 @@
-method,category,regions_qpu,region_e_init,region_e_final,raw_mae_px,disp_mae_px,bad_2px_pct,depth_mae_m,pixel_energy_per_px,wall_total_s,opt_time_s,qpu_time_s
-CPU_StereoSGBM,Classical CPU,0 / 221 (N/A),,,,1.9389,10.9,0.1123,0.339273,1.311,0.049,0.0
-CUDA_AD_Census_SGM,Classical CUDA (RTX 3060),0 / 221 (N/A),,,,1.136,6.49,0.0689,0.319821,0.343,0.15,0.0
-Hybrid_CUDA_ClassicalSA,Classical QUBO (same 24 QUBOs),221 / 221 (Classical SA),100.3753,97.2898,3.8091,3.0695,22.22,0.1568,0.370575,4.904,3.602,0.0
-Hybrid_CUDA_QAOA_IdealSim,Ideal Qiskit Aer Simulator,221 / 221 (Ideal Sim),100.3753,97.3349,3.8138,3.0721,22.43,0.1569,0.370709,5.472,1.643,0.0
-Hybrid_CUDA_QAOA_NoisySim,Noisy Heron Aer Simulator,221 / 221 (Noisy Sim),100.3753,97.3207,3.7907,3.0508,22.26,0.1563,0.370395,21.25,18.357,0.0
-Hybrid_IBM_QPU_ibm_kingston,REAL IBM QPU (ibm_kingston),221 / 221 (100.0% REAL QPU),100.3753,97.4766,3.8111,3.0763,22.54,0.157,0.37107,71.661,57.285,28.0

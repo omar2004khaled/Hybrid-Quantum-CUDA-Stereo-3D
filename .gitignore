@@ -42,10 +42,15 @@ final_submission/report/*.synctex.gz
 final_submission/report/*.toc
 final_submission/report/chapters/*.aux
 final_submission/report/main.pdf
+final_submission/proposal/*.aux
+final_submission/proposal/*.log
+final_submission/proposal/*.out
 final_submission/presentation/_eq_assets/
 
-# OS & editor
+# OS, editor & local export bundles
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+code_submission/
+*.zip

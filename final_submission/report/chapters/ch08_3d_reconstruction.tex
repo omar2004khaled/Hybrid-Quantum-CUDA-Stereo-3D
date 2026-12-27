@@ -1,24 +1,14 @@
-\chapter{3D Reconstruction Results}
+\section{3D Reconstruction Results}
 \label{ch:recon_3d}
 
-\section{Calibrated Disparity-to-Depth Conversion and Surface Meshing}
-
-Every disparity map produced by CPU \texttt{StereoSGBM}, Native CUDA AD-Census SGM, Ideal QAOA, and Live \texttt{ibm\_kingston} QPU passes through the exact same calibrated 3D reconstruction stage (\nolinkurl{cuda/stereo_kernels.cu} kernel \nolinkurl{k_backproject_3d} and \nolinkurl{src/stereo_qaoa/viz/recon_3d.py}). Using the verified Middlebury calibration constants in Table~\ref{tab:dataset_specs}, pixel coordinates $(x,y)$ with valid disparity $d > 0$ map to metric depth and 3D coordinates via Eq.~\eqref{eq:bg_backproject}, followed by a rigid viewer alignment $(X, -Y, -Z)$ so that $+X$ points right, $+Y$ points up, and $+Z$ faces the camera with exact pixel-indexed RGB colors.
-
-To produce clean, geometrically truthful 3D models without inventing unseen surfaces or bridging disconnected objects:
-\begin{enumerate}
-  \item \textbf{Flying-Pixel Gradient Masking:} Pixels exhibiting steep disparity jumps ($|\nabla d| > 2.6\text{ px}$) across foreground-background silhouettes are masked prior to point-cloud export.
-  \item \textbf{Statistical Outlier Removal (Open3D):} Sparse floating noise is removed using identical Open3D parameters across all methods (\texttt{nb\_neighbors=20}, \texttt{std\_ratio=2.2}).
-  \item \textbf{Discontinuity-Gated Structured Triangulation:} Adjacent valid grid quads are split into two triangles \emph{only} when all orthogonal edges satisfy $\|\mathbf{p}_a - \mathbf{p}_b\|_2 \le 0.055\text{ m}$ ($5.5\text{ cm}$) and diagonal edges satisfy $\le 0.07975\text{ m}$ ($\approx 8.0\text{ cm}$), guaranteeing \textbf{zero artificial bridging triangles} connecting foreground objects to distant background walls.
-\end{enumerate}
-
-\section{Quantitative 3D Geometry and Mesh Topology Audit}
-
-Table~\ref{tab:3d_metrics} reports quantitative 3D point-cloud accuracy, completeness, Chamfer $L_1$/$L_2$ distance, and F-score at 10, 20, and 50~mm thresholds evaluated against each scene's Ground-Truth 3D cloud generated from \texttt{disp0.pfm}. Table~\ref{tab:mesh_topology} summarizes the audited triangle mesh topology across all four scenes.
+\begin{itemize}
+  \item \textbf{Identical 3D Pipeline:} GPU back-projection (Eq.~\eqref{eq:bg_backproject}), flying-pixel mask ($|\nabla d|>2.6$), Open3D SOR (\texttt{nb=20, std=2.2}), and $5.5\text{ cm}$ orth / $8.0\text{ cm}$ diag mesh gating $\Rightarrow$ \textbf{0 bridging tris $>10\text{ cm}$, 0 degeneracies, 100\% edge-manifold} across all 16 meshes (Tables~\ref{tab:3d_metrics}--\ref{tab:mesh_topology}).
+  \item \textbf{3D Ranking:} CUDA SGM ranks \#1 on all 4 scenes ($8.0\text{--}28.7\text{ mm}$ Chamfer, $83.2\%\text{--}98.2\%$ F@50mm); \textbf{Real IBM QPU ranks \#2 overall} ($4.39\text{--}6.67\text{ mm}$ median error), beating CPU \texttt{StereoSGBM} on \textit{Motorcycle}, \textit{Piano}, and \textit{Adirondack} (Figures~\ref{fig:3d_uniform_moto}--\ref{fig:3d_4views_moto_piano}).
+\end{itemize}
 
 \begin{table}[htbp]
 \centering
-\caption[Quantitative 3D Point-Cloud Evaluation Against Ground Truth]{Quantitative 3D point-cloud evaluation against Middlebury~2014 Ground-Truth 3D clouds across all four scenes (lower Accuracy/Completeness/Chamfer is better; higher F-score is better).}
+\caption{3D geometry metrics against Middlebury~2014 Ground-Truth clouds (lower Acc/Comp/Chamfer is better; higher F-score is better).}
 \label{tab:3d_metrics}
 \scriptsize
 \setlength{\tabcolsep}{3.6pt}
@@ -56,9 +46,9 @@ Table~\ref{tab:3d_metrics} reports quantitative 3D point-cloud accuracy, complet
 
 \begin{table}[htbp]
 \centering
-\caption[Triangle Mesh Topology and Manifoldness Audit]{Triangle mesh topology audit across all four scenes (CUDA SGM vs. Real IBM QPU). Across all 16 audited meshes, bridging triangles $>10\text{ cm} = 0$, degenerate triangles $= 0$, and 100\% are edge-manifold with valid vertex colors and normals.}
+\caption{Audited mesh topology (CUDA / Real QPU): 0 bridging triangles $>10\text{ cm}$, 0 degeneracies, 100\% edge-manifold.}
 \label{tab:mesh_topology}
-\footnotesize
+\scriptsize
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
@@ -72,44 +62,38 @@ Playtable  & 322,911 / 314,513 & 622,211 / 595,903 & 7.01 / 7.91~mm & 79.5 / 79.
 \end{tabular}}
 \end{table}
 
-Across all four scenes, \textbf{Native CUDA AD-Census SGM} achieves the best 3D geometry ($7.96\text{--}28.66\text{ mm}$ Chamfer $L_1$, $83.25\%\text{--}98.22\%$ F@50mm), while \textbf{Real IBM \texttt{ibm\_kingston} QPU} ranks \textbf{second overall}, achieving $4.39\text{--}6.67\text{ mm}$ median accuracy and beating CPU \texttt{StereoSGBM} on Chamfer $L_1$ and F@50mm across \textit{Motorcycle} ($12.59\text{ vs. }15.65\text{ mm}$), \textit{Piano} ($29.63\text{ vs. }31.36\text{ mm}$), and \textit{Adirondack} ($10.15\text{ vs. }17.83\text{ mm}$).
-
-\section{Visual Comparison Across All Four Scenes}
-
-To eliminate viewpoint bias, Figures~\ref{fig:3d_uniform_moto}--\ref{fig:3d_uniform_play} render Ground Truth, CPU \texttt{StereoSGBM}, Native CUDA SGM, and Real \texttt{ibm\_kingston} QPU under \emph{strictly identical} Ground-Truth-anchored cameras across Front, Side-Oblique, and Elevated-Oblique views. Figures~\ref{fig:3d_clay_adir} and~\ref{fig:3d_4views_moto_piano} further showcase clay-shaded surface normal inspection (which exposes geometric ripples without RGB texture masking) and multi-angle renders of the live QPU reconstructions.
-
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{figures/Motorcycle_uniform_3d_comparison_sheet.png}
-  \caption{Uniform-camera 3D reconstruction comparison on \textit{Motorcycle} (Front, Side-Oblique, and Elevated-Oblique views). Real \texttt{ibm\_kingston} QPU preserves the red fuel tank, engine pipes, front fork, wheels, floor, and rear shelving with 95.47\% F@50mm and zero bridging triangles.}
+  \includegraphics[width=0.98\textwidth]{figures/Motorcycle_uniform_3d_comparison_sheet.png}
+  \caption{Uniform-camera 3D audit on \textit{Motorcycle}: live QPU reaches 95.47\% F@50mm and 12.59~mm Chamfer $L_1$.}
   \label{fig:3d_uniform_moto}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{figures/Adirondack_uniform_3d_comparison_sheet.png}
-  \caption[Uniform-Camera 3D Comparison on Adirondack]{Uniform-camera 3D reconstruction comparison on \textit{Adirondack}. Real \texttt{ibm\_kingston} QPU achieves 4.39~mm median accuracy and 96.38\% F@50mm, cleanly resolving chair slats, yellow mug, stacked books, red knitted blanket, and wall map while eliminating CPU \texttt{StereoSGBM}'s left-edge streaking.}
+  \includegraphics[width=0.98\textwidth]{figures/Adirondack_uniform_3d_comparison_sheet.png}
+  \caption{Uniform-camera 3D audit on \textit{Adirondack}: live QPU reaches 4.39~mm median error and 96.38\% F@50mm.}
   \label{fig:3d_uniform_adir}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{figures/Adirondack_3d_mesh_shaded_audit.png}
-  \caption{Pure clay-shaded triangle mesh normal audit on \textit{Adirondack} comparing CPU \texttt{StereoSGBM}, Native CUDA SGM, Ideal QAOA, and Live \texttt{ibm\_kingston} QPU (642,356 edge-manifold triangles, zero bridging artifacts).}
+  \includegraphics[width=0.98\textwidth]{figures/Adirondack_3d_mesh_shaded_audit.png}
+  \caption{Pure clay-shaded triangle mesh normal audit on \textit{Adirondack} (642,356 edge-manifold QPU triangles, zero bridging artifacts).}
   \label{fig:3d_clay_adir}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{figures/Piano_uniform_3d_comparison_sheet.png}
-  \caption{Uniform-camera 3D reconstruction comparison on \textit{Piano}. Upright piano keys, open sheet music, wooden bench, acoustic guitar, and glowing lamp are sharply reconstructed (80.74\% F@50mm QPU vs. 80.35\% CPU); expected visibility gaps appear solely behind occluded foreground objects.}
+  \includegraphics[width=0.98\textwidth]{figures/Piano_uniform_3d_comparison_sheet.png}
+  \caption{Uniform-camera 3D audit on \textit{Piano}: recognizable keys, sheet music, bench, guitar, and lamp (80.74\% F@50mm QPU).}
   \label{fig:3d_uniform_piano}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{figures/Playtable_uniform_3d_comparison_sheet.png}
-  \caption{Uniform-camera 3D reconstruction comparison on \textit{Playtable}. While the white playtable, colorful toy blocks, chairs, and basket are crisp (5.03~mm median QPU accuracy), the far-left unseen border ($x<65\text{ px}$) exposes a floating depth-misplaced sliver in the QPU reconstruction (diagnosed in Section~\ref{sec:playtable_defect}).}
+  \includegraphics[width=0.98\textwidth]{figures/Playtable_uniform_3d_comparison_sheet.png}
+  \caption{Uniform-camera 3D audit on \textit{Playtable}: crisp foreground toys/chairs (5.03~mm median QPU error) alongside far-left border sliver ($x<65\text{ px}$).}
   \label{fig:3d_uniform_play}
 \end{figure}
 
@@ -117,30 +101,27 @@ To eliminate viewpoint bias, Figures~\ref{fig:3d_uniform_moto}--\ref{fig:3d_unif
   \centering
   \begin{subfigure}[b]{0.49\textwidth}
     \includegraphics[width=\textwidth]{figures/Motorcycle_v2_IBM_QPU_4views.png}
-    \caption{\textit{Motorcycle} (Live \texttt{ibm\_kingston} QPU, 4 views)}
+    \caption{\textit{Motorcycle} (Live QPU, 304,927 pts)}
   \end{subfigure}
   \hfill
   \begin{subfigure}[b]{0.49\textwidth}
     \includegraphics[width=\textwidth]{figures/Piano_v2_IBM_QPU_4views.png}
-    \caption{\textit{Piano} (Live \texttt{ibm\_kingston} QPU, 4 views)}
+    \caption{\textit{Piano} (Live QPU, 320,033 pts)}
   \end{subfigure}
-  \caption{Multi-angle RGB 3D renders produced directly from live \texttt{ibm\_kingston} quantum disparity maps on (a) \textit{Motorcycle} (304,927 points) and (b) \textit{Piano} (320,033 points).}
+  \caption{Four-angle RGB 3D renders reconstructed directly from verified \texttt{ibm\_kingston} quantum disparity maps.}
   \label{fig:3d_4views_moto_piano}
 \end{figure}
 
-\section{Root-Cause Diagnosis of the \textit{Playtable} Boundary Defect}
+\subsection{Root-Cause Diagnosis: \textit{Playtable} Boundary Defect}
 \label{sec:playtable_defect}
-
-A major strength of our forensic audit is explaining---rather than hiding---why \textit{Playtable} degraded to $2.620\text{ px}$ MAE ($31.42\text{ mm}$ Chamfer $L_1$) on both Classical SA ($2.641\text{ px}$) and Real IBM QPU ($2.620\text{ px}$), and even scored worse than higher-energy Random-1024 ($1.922\text{ px}$). Figure~\ref{fig:playtable_diag} maps the spatial error distribution directly:
 \begin{itemize}
-  \item Only \textbf{4.31\% of pixels} (strictly left-occluded, $x < d_{\text{gt}}$) suffer \textbf{18.79~px MAE} and generate \textbf{30.93\% of the scene's total error} (extending to $x<65\text{ px}$, 8.32\% of pixels cause 42.11\% of total error). Inside the scene interior ($x \ge 130$, 82.75\% of pixels), Live \texttt{ibm\_kingston} achieves a clean \textbf{1.549~px MAE} and \textbf{5.03~mm median 3D error}!
-  \item \textbf{Root Cause:} Because \textit{Playtable}'s foreground shelf/carpet sits very close to the camera ($d_{\text{true}} \approx 55\text{--}70\text{ px}$ at $x=0$), the leftmost 3--4 fine superpixel columns lie entirely outside the right camera's field of view. Neutralizing out-of-bounds costs left an artificial low-disparity basin ($d \approx 5\text{--}15\text{ px}$) in the MRF energy, while Round~2's isotropic 4-hop neighbor median lacked a directional right-to-left background fill across 4+ occluded columns. Paradoxically, \emph{stronger} MRF minimizers (SA and Real QPU) more faithfully descended into that misspecified left-border basin, whereas noisy Random-1024 failed to flip some border tiles!
-  \item \textbf{Zero-RU Local Verification:} Adding a 12-line directional right-to-left background proposal in Round~2 plus strict coordinate-descent overlap updates (tested locally with zero IBM RUs spent, leaving original v2 outputs intact) cut Ideal QAOA \textit{Playtable} MAE from $2.424\text{ px}$ down to \textbf{1.557~px}, slashing Left-Occluded MAE by \textbf{$-82.4\%$} ($19.00 \to 3.35\text{ px}$) and Depth MAE to \textbf{0.0552~m} (matching CPU \texttt{StereoSGBM}'s $0.0549\text{ m}$).
+  \item \textbf{Localized Error:} Just \textbf{4.31\% left-occluded pixels} ($x<d_{\text{gt}}$) average \textbf{18.79~px MAE} and generate \textbf{30.93\% of total error}; interior $x\ge 130$ scores a clean \textbf{1.549~px MAE} (Figure~\ref{fig:playtable_diag}).
+  \item \textbf{Root Cause \& Zero-RU Fix:} Neutralizing unseen left-border costs created a low-$d$ energy basin minimized by both SA and QPU. A 12-line directional R$\to$L background proposal + strict coordinate descent (0~RU spent) cut Ideal QAOA MAE to \textbf{1.557~px} and Left-Occ MAE by \textbf{$-82.4\%$} ($19.00 \to 3.35\text{ px}$).
 \end{itemize}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig_playtable_diagnosis.png}
-  \caption{Spatial root-cause diagnosis of \textit{Playtable}. (a--b) Error concentrates overwhelmingly in the far-left unseen strip ($x < 65\text{ px}$), while the interior ($x \ge 130$) achieves 1.55~px MAE. (c) Zero-RU local verification: directional right-to-left background fill + coordinate descent slashes Left-Occluded MAE by 82.4\% and drops Ideal QAOA MAE to 1.56~px.}
+  \caption{(a--b) Far-left unseen strip ($x<65\text{ px}$) accounts for 42.1\% of error while interior $x\ge 130$ scores 1.55~px. (c) Zero-RU local directional R$\to$L fix cuts Left-Occ MAE by 82.4\%.}
   \label{fig:playtable_diag}
 \end{figure}

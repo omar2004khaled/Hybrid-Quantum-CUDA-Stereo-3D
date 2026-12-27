@@ -348,12 +348,11 @@ def build_presentation() -> None:
     )
 
     # Author Metadata Block
-    add_rect(s1, 0.78, 4.55, 7.0, 2.15, fill_color=RGBColor(0x16, 0x2B, 0x4D), line_color=RGBColor(0x2D, 0x4A, 0x77), line_pt=0.9, rounded=True)
-    add_textbox(s1, 1.00, 4.72, 6.6, 0.35, "Omar Khaled Hussein", font_size=18, bold=True, color=WHITE)
-    add_textbox(s1, 1.00, 5.10, 6.6, 0.28, "Student ID: 22010962  |  Computer and Systems Engineering", font_size=11.5, color=RGBColor(0x5E, 0xEA, 0xD4))
-    add_textbox(s1, 1.00, 5.52, 6.6, 0.26, "Supervisor: [Supervisor Name]   •   Term: [Course Code / Academic Year]", font_size=10.2, color=SLATE_LIGHT)
-    add_textbox(s1, 1.00, 5.84, 6.6, 0.26, "Date: [Submission Date]   •   58/58 Verified Live IBM QPU Jobs", font_size=10.2, color=SLATE_LIGHT)
-    add_textbox(s1, 1.00, 6.22, 6.6, 0.26, "CPU StereoSGBM  •  CUDA RTX 3060 (sm_86)  •  IBM Heron R2 (156 Qubits)", font_size=9.5, bold=True, color=RGBColor(0x93, 0xC5, 0xFD))
+    add_rect(s1, 0.78, 4.65, 7.0, 1.85, fill_color=RGBColor(0x16, 0x2B, 0x4D), line_color=RGBColor(0x2D, 0x4A, 0x77), line_pt=0.9, rounded=True)
+    add_textbox(s1, 1.00, 4.82, 6.6, 0.36, "Omar Khaled Hussein", font_size=18.5, bold=True, color=WHITE)
+    add_textbox(s1, 1.00, 5.22, 6.6, 0.28, "Student ID: 22010962  |  Computer and Systems Engineering", font_size=11.5, color=RGBColor(0x5E, 0xEA, 0xD4))
+    add_textbox(s1, 1.00, 5.58, 6.6, 0.26, "Faculty of Engineering, Alexandria University  •  58/58 Verified Live IBM QPU Jobs", font_size=10.2, color=SLATE_LIGHT)
+    add_textbox(s1, 1.00, 5.96, 6.6, 0.26, "CPU StereoSGBM  •  CUDA RTX 3060 (sm_86)  •  IBM Heron R2 (156 Qubits)", font_size=9.8, bold=True, color=RGBColor(0x93, 0xC5, 0xFD))
 
     set_notes(s1, """Welcome everyone. My name is Omar Khaled Hussein, Student ID 22010962, from the Department of Computer and Systems Engineering, Faculty of Engineering, Alexandria University. Today I am presenting my research project: Hybrid Quantum–CUDA Stereo 3D Reconstruction. This project investigates whether a real gate-based superconducting quantum processor—specifically IBM's 156-qubit Heron processor ibm_kingston—can work together with native NVIDIA CUDA GPU kernels to solve dense two-view stereo matching and produce calibrated, recognizable 3D reconstructions like the two real-QPU models shown on the right. Every number we present today has been independently audited against live IBM Quantum job logs and raw Middlebury 2014 ground truth.""", script_log, 1, "Title & Author Information")
 
